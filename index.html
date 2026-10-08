@@ -224,20 +224,25 @@ function pcm24(p){
 
 function fever(p){
  var out='';
- if(!p.discharged)out+='<div class="card"><h3>Add temperature</h3><div class="row" style="align-items:flex-end"><div class="field" style="flex:1;margin:0"><label>Temperature (°F)</label><input id="tv" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 101.2"></div><button class="btn" onclick="saveTemp()">Save</button></div></div>';
- var total=pcm24(p);
- out+='<div class="card"><div class="row"><h3 style="margin:0">PCM · rolling 24h</h3><span class="badge">'+total+' / 4000 mg</span></div>';
- if(!p.discharged)out+='<div class="pills" style="margin-top:9px"><button class="pill" onclick="pcm(500)">500 mg</button><button class="pill" onclick="pcm(650)">650 mg</button><button class="pill" onclick="pcm(900)">900 mg</button><button class="pill" onclick="pcm(1000)">1000 mg</button></div>';
- out+='</div>';
+ if(!p.discharged){
+  out+='<div class="card"><h3>Add entry</h3><div class="field"><label>Date & time (empty = now)</label><input id="dt" type="datetime-local" value="'+nowLocal()+'" data-init="'+nowLocal()+'"></div><div class="field"><label>Temperature (°F) · optional</label><input id="tv" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 101.2"></div><label class="tiny muted">PCM dose · optional</label><div class="pills" id="pc" style="margin:6px 0 12px">';
+  [500,650,900,1000].forEach(function(d){out+='<button class="pill'+(S.pcmSel===d?' on':'')+'" onclick="pickPcm('+d+')">'+d+' mg</button>'});
+  out+='</div><button class="btn" style="width:100%" onclick="saveEntry()">Save entry</button></div>';
+ }
+ out+='<div class="card"><div class="row"><h3 style="margin:0">PCM · rolling 24h</h3><span class="badge">'+pcm24(p)+' / 4000 mg</span></div></div>';
+ var g={};
+ function gk(ts){var k=Math.floor(ts/60000);return g[k]=g[k]||{ts:ts,t:[],p:[]}}
+ p.temp.forEach(function(x){gk(x[0]).t.push(x)});
+ p.pcm.forEach(function(x){gk(x[0]).p.push(x)});
+ var rows=Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.ts-a.ts});
+ function part(txt,kind,ts){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0"><b>'+txt+'</b>'+(p.discharged?'':'<button class="pill" style="padding:2px 9px" onclick="delEntry(\''+kind+'\','+ts+')">×</button>')+'</div>'}
  out+='<div class="card"><h3>Temperature & PCM log</h3><div class="timeline">';
- var items=[];
- p.temp.forEach(function(x){items.push({ts:x[0],k:"t",v:x[1]})});
- p.pcm.forEach(function(x){items.push({ts:x[0],k:"p",v:x[1],by:x[2]})});
- items.sort(function(a,b){return b.ts-a.ts});
- if(!items.length)out+='<div class="empty">No entries yet.</div>';
- items.forEach(function(it){
-  if(it.k==="t")out+='<div class="event"><b>'+it.v.toFixed(1)+' °F</b><time>'+fmt(it.ts)+'</time></div>';
-  else{var near=nearestTemp(p,it.ts);out+='<div class="event"><div><b>PCM '+it.v+' mg</b><br><small>'+(near?"at "+near[1].toFixed(1)+" °F":"no nearby temp")+(it.by?" · "+esc(it.by):"")+'</small></div><time>'+fmt(it.ts)+'</time></div>'}
+ if(!rows.length)out+='<div class="empty">No entries yet.</div>';
+ rows.forEach(function(r){
+  out+='<div class="event"><div style="flex:1">';
+  r.t.forEach(function(x){out+=part(x[1].toFixed(1)+' °F','temp',x[0])});
+  r.p.forEach(function(x){out+=part('PCM '+x[1]+' mg','pcm',x[0])});
+  out+='</div><time>'+fmt(r.ts)+'</time></div>';
  });
  out+='</div></div>';
  out+='<div class="card"><div class="row"><h2>Temperature history</h2><span class="tiny muted">Entire admission</span></div><div class="graph"><canvas id="cv" width="700" height="300"></canvas><div class="legend"><span><i class="line"></i>Temperature</span><span><i class="dot"></i>Normal reference 97.0–99.5 °F</span><span><i style="display:inline-block;width:22px;height:10px;background:rgba(96,165,250,0.35);vertical-align:middle;border-radius:2px"></i>Last 24h</span><span><i style="display:inline-block;width:22px;height:10px;background:rgba(239,68,68,0.4);vertical-align:middle;border-radius:2px"></i>Fever spike (≥100.4°F)</span></div></div></div>';
@@ -306,12 +311,15 @@ function groups(p,d){var g={fbs:0,afternoon:0,evening:0,three:0};p.sugar.forEach
 function previous(p,cp){var e=find(p,day(Date.now()-86400000),cp);return '<div class="notice" style="margin-bottom:12px">'+(e?"Previous day · <b>"+cp+"</b>: "+e[2]+" mg/dL · "+e[3]+" U insulin":"No previous-day entry for "+cp+".")+'</div>'}
 
 function cp(x){S.checkpoint=x;render()}
-function saveTemp(){var p=patient();if(!p||p.discharged)return;var v=Number(el("tv").value);if(!isFinite(v)||v<80||v>115){alert("Enter a valid temperature in °F.");return}snapshot("Temperature "+v+" °F");var ts=Date.now();p.temp.push([ts,v,currentUser()]);p.temp.sort(function(a,b){return a[0]-b[0]});save();render();apiPost("/api/patients/"+p.id+"/temp",{ts:ts,value:v,enteredBy:currentUser()})}
-function pcm(d){var p=patient();if(!p||p.discharged)return;if(pcm24(p)+d>4000){if(!confirm("This exceeds 4000 mg in the rolling 24-hour window. Give anyway?"))return}snapshot("PCM "+d+" mg");var ts=Date.now();p.pcm.push([ts,d,currentUser()]);save();render();apiPost("/api/patients/"+p.id+"/pcm",{ts:ts,mg:d,enteredBy:currentUser()})}
+function nowLocal(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}
+function getTs(){var i=el("dt");if(!i||!i.value||i.value===i.dataset.init)return Date.now();var t=new Date(i.value).getTime();if(!isFinite(t)||t>Date.now()+60000){alert("Enter a valid past date/time.");return null}return t}
+function pickPcm(d){S.pcmSel=S.pcmSel===d?0:d;var b=document.querySelectorAll("#pc .pill");for(var i=0;i<b.length;i++)b[i].classList.toggle("on",b[i].textContent===S.pcmSel+" mg")}
+function saveEntry(){if(window._sv)return;window._sv=1;setTimeout(function(){window._sv=0},1500);var p=patient();if(!p||p.discharged)return;var tv=el("tv").value.trim(),v=tv===""?null:Number(tv),d=S.pcmSel||0;if(v===null&&!d){alert("Enter a temperature or choose a PCM dose.");return}if(v!==null&&(!isFinite(v)||v<80||v>115)){alert("Enter a valid temperature in °F.");return}var ts=getTs();if(ts===null)return;ts=Math.floor(ts/60000)*60000;if(v!==null&&p.temp.some(function(x){return x[0]===ts&&x[1]===v}))v=null;if(d&&p.pcm.some(function(x){return x[0]===ts&&x[1]===d}))d=0;if(v===null&&!d)return;if(d&&pcm24(p)+d>4000&&!confirm("This exceeds 4000 mg in the rolling 24-hour window. Give anyway?"))return;snapshot("Entry");var u=currentUser();if(v!==null){p.temp.push([ts,v,u]);p.temp.sort(function(a,b){return a[0]-b[0]})}if(d)p.pcm.push([ts,d,u]);S.pcmSel=0;save();render();Promise.resolve(v!==null&&apiPost("/api/patients/"+p.id+"/temp",{ts:ts,value:v,enteredBy:u})).then(function(){if(d)apiPost("/api/patients/"+p.id+"/pcm",{ts:ts,mg:d,enteredBy:u})})}
+function delEntry(kind,ts){var p=patient();if(!p||p.discharged)return;if(!confirm("Delete this entry?"))return;snapshot("Deleted "+kind);var a=kind==="temp"?p.temp:p.pcm;for(var i=0;i<a.length;i++)if(a[i][0]===ts){a.splice(i,1);break}save();render();var base=apiBase();if(base)fetch(base+"/api/patients/"+p.id+"/"+kind+"/"+ts,{method:"DELETE"}).then(function(){loadFromApi()}).catch(function(){})}
 function saveSugar(){var p=patient();if(!p||p.discharged)return;var g=Number(el("gv").value),i=Number(el("iv").value);if(!isFinite(g)||g<20||g>1000){alert("Enter a valid glucose value.");return}if(!isFinite(i)||i<0||i>200){alert("Enter a valid insulin dose.");return}snapshot(S.checkpoint+" entry");var ts=Date.now(),thisCp=S.checkpoint;p.sugar.push([ts,thisCp,g,i,currentUser()]);p.last=thisCp;var a=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"],n=a.indexOf(thisCp);S.checkpoint=a[(n+1)%a.length];save();render();apiPost("/api/patients/"+p.id+"/sugar",{ts:ts,checkpoint:thisCp,glucose:g,insulin:i,enteredBy:currentUser()})}
 function createP(){var n=el("nm").value.trim(),b=el("bd").value.trim();if(!n||!b){alert("Enter patient name and bed.");return}var p={id:String(Date.now()),name:n,bed:b,type:S.newType,discharged:false,last:null,temp:[],pcm:[],sugar:[]};patients.push(p);save();S.pid=p.id;S.screen="patient";S.tab=(p.type==="sugar")?"sugar":"fever";render();apiPost("/api/patients",{id:p.id,name:p.name,bed:p.bed,type:p.type})}
 
-window.openP=openP;window.home=goHome;window.goHome=goHome;window.newP=newP;window.showDischarged=showDischarged;window.setType=setType;window.tab=tab;window.cp=cp;window.saveTemp=saveTemp;window.pcm=pcm;window.saveSugar=saveSugar;window.createP=createP;window.dischargeP=dischargeP;window.undo=undo;window.setUser=setUser;window.setApiBase=setApiBase;window.loadFromApi=loadFromApi;
+window.openP=openP;window.home=goHome;window.goHome=goHome;window.newP=newP;window.showDischarged=showDischarged;window.setType=setType;window.tab=tab;window.cp=cp;window.saveSugar=saveSugar;window.createP=createP;window.dischargeP=dischargeP;window.undo=undo;window.setUser=setUser;window.setApiBase=setApiBase;window.loadFromApi=loadFromApi;window.pickPcm=pickPcm;window.saveEntry=saveEntry;window.delEntry=delEntry;
 loadFromApi();
 })();
 </script>
