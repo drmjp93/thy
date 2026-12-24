@@ -121,6 +121,21 @@ input:focus{border-color:var(--blue)}
 .err{color:var(--red);font-weight:700;font-size:14px;margin:0 0 10px}
 .ref{font-size:14px;color:var(--ink2);margin:0 0 12px}
 .ref b{color:var(--ink)}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.stack>.section{margin-bottom:0}
+.timerow{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--grid);padding-top:8px;margin-bottom:12px;font-size:15px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qchip{border:1px solid var(--grid2);background:var(--sheet);border-radius:8px;padding:7px 12px;font-weight:700;font-size:14px;min-height:40px}
+.qchip.hi{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.qchip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input::placeholder{color:var(--ink2);font-weight:400}
+.ptop .share{margin-left:auto;flex:none}
+.ins-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+table.flow.mini{min-width:0;font-size:14px}
+table.flow.mini td,table.flow.mini th{padding:7px 6px}
+@media (max-width:560px){.big input{font-size:30px;padding:8px 14px}.ptop{flex-wrap:wrap}.ptop .share{margin-left:0}}
 .formhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
 .formhead h2{margin:0}
 .linkbtn{background:none;border:0;padding:6px 0;min-height:36px;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -175,6 +190,7 @@ var DEFAULT_API="https://ward-monitor-api.drmjp93.workers.dev";
 var H=3600000,DAY=24*H,CARE_START=4;               // a care day runs 04:00 → 04:00, so 3 AM belongs to the night before
 var CPS=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"];
 var SLOTS=[[4,9,"FBS"],[9,13.5,"BL"],[13.5,17,"Noon PPBS"],[17,20.5,"BD"],[20.5,24,"Dinner PPBS"],[0,4,"3 AM"]];
+var BASAL="Glargine";
 var PCM_DOSES=[500,650,900,1000],PCM_MAX=4000,PCM_GAP=4*H,FEVER=100.4;
 var GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
@@ -198,6 +214,8 @@ function byTs(a,b){return a[0]-b[0]}
 function hasT(p){return p.type!=="sugar"}
 function hasG(p){return p.type!=="fever"}
 function fmtU(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
+function fmtIns(n){return n>0?fmtU(n)+"\u00a0U":"no insulin"}
+function basalOn(p,k){return p.basal.reduce(function(s,x){return careKey(x[0])===k?s+x[1]:s},0)}
 function fmt(ts){return new Date(ts).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
 function dur(ms){var m=Math.round(ms/60000);if(m<1)return "under a minute";if(m<60)return m+" min";var h=Math.floor(m/60);if(h<24)return h+" h"+(m%60?" "+(m%60)+" min":"");var d=Math.floor(h/24);return d+" d"+(h%24?" "+(h%24)+" h":"")}
 function ago(ts){var d=Date.now()-ts;return d<60000?"just now":dur(d)+" ago"}
@@ -236,7 +254,9 @@ function normalize(data){
    discharged:!!p.discharged,dischargedAt:num(p.dischargedAt),
    temp:normEntries(p.temp,function(x){return Array.isArray(x)&&num(x[0])!==null&&num(x[1])!==null?[num(x[0]),num(x[1]),String(x[2]||"")]:null}),
    pcm:normEntries(p.pcm,function(x){return Array.isArray(x)&&num(x[0])!==null&&num(x[1])!==null?[num(x[0]),num(x[1]),String(x[2]||"")]:null}),
-   sugar:normEntries(p.sugar,function(x){return Array.isArray(x)&&num(x[0])!==null&&typeof x[1]==="string"&&num(x[2])!==null?[num(x[0]),x[1],num(x[2]),num(x[3])||0,String(x[4]||"")]:null})
+   sugar:normEntries(p.sugar,function(x){return Array.isArray(x)&&num(x[0])!==null&&typeof x[1]==="string"&&x[1]!==BASAL&&num(x[2])!==null?[num(x[0]),x[1],num(x[2]),num(x[3])||0,String(x[4]||"")]:null}),
+   // Glargine doses travel through the sugar route with checkpoint "Glargine" and no glucose.
+   basal:normEntries((Array.isArray(p.sugar)?p.sugar:[]).filter(function(x){return Array.isArray(x)&&x[1]===BASAL}).map(function(x){return [x[0],x[3],x[4]]}).concat(Array.isArray(p.basal)?p.basal:[]),function(x){return Array.isArray(x)&&num(x[0])!==null&&num(x[1])!==null?[num(x[0]),num(x[1]),String(x[2]||"")]:null})
   };
  });
 }
@@ -257,6 +277,7 @@ function apply(list,op){
  if(op.type==="temp"){if(!p.temp.some(function(x){return x[0]===d.ts&&x[1]===d.value}))p.temp.push([d.ts,d.value,d.by]);p.temp.sort(byTs)}
  else if(op.type==="pcm"){if(!p.pcm.some(function(x){return x[0]===d.ts&&x[1]===d.mg}))p.pcm.push([d.ts,d.mg,d.by]);p.pcm.sort(byTs)}
  else if(op.type==="sugar"){if(!p.sugar.some(function(x){return x[0]===d.ts&&x[1]===d.cp}))p.sugar.push([d.ts,d.cp,d.glucose,d.insulin,d.by]);p.sugar.sort(byTs)}
+ else if(op.type==="basal"){if(!p.basal.some(function(x){return x[0]===d.ts}))p.basal.push([d.ts,d.units,d.by]);p.basal.sort(byTs)}
  else if(op.type==="del"&&p[d.kind]){p[d.kind]=p[d.kind].filter(function(x){return x[0]!==d.ts})}
  else if(op.type==="discharge"){p.discharged=true;p.dischargedAt=p.dischargedAt||d.at}
 }
@@ -271,7 +292,8 @@ function request(op){
   case "temp":return ["POST",b+"/temp",{ts:d.ts,value:d.value,enteredBy:d.by}];
   case "pcm":return ["POST",b+"/pcm",{ts:d.ts,mg:d.mg,enteredBy:d.by}];
   case "sugar":return ["POST",b+"/sugar",{ts:d.ts,checkpoint:d.cp,glucose:d.glucose,insulin:d.insulin,enteredBy:d.by}];
-  case "del":return ["DELETE",b+"/"+d.kind+"/"+d.ts,null];
+  case "basal":return ["POST",b+"/sugar",{ts:d.ts,checkpoint:BASAL,glucose:0,insulin:d.units,enteredBy:d.by}];
+  case "del":return ["DELETE",b+"/"+(d.kind==="basal"?"sugar":d.kind)+"/"+d.ts,null];
   case "discharge":return ["POST",b+"/discharge",{}];
  }
 }
@@ -283,7 +305,8 @@ function describe(op){
   case "temp":return "Temperature "+d.value+" °F"+who;
   case "pcm":return "PCM "+d.mg+" mg"+who;
   case "sugar":return d.cp+" sugar "+d.glucose+" mg/dL"+who;
-  case "del":return "Deleting a "+(d.kind==="pcm"?"PCM":d.kind==="temp"?"temperature":"sugar")+" entry"+who;
+  case "basal":return "Glargine "+d.units+" U"+who;
+  case "del":return "Deleting a "+(d.kind==="pcm"?"PCM":d.kind==="temp"?"temperature":d.kind==="basal"?"glargine":"sugar")+" entry"+who;
   case "discharge":return "Discharge"+who;
  }
  return "A change";
@@ -337,7 +360,7 @@ function tick(){
 }
 
 /* ---------- state + navigation ---------- */
-var S={screen:"home",pid:null,tab:"temp",newType:"fever",cp:null,pcm:0,q:"",err:"",clear:false,past:null,noRestore:null};
+var S={screen:"home",pid:null,tab:"temp",newType:"fever",cp:null,pcm:0,q:"",err:"",clear:false,past:null,noRestore:null,showTime:{},errFor:""};
 var P=[];
 function cur(){for(var i=0;i<P.length;i++)if(P[i].id===S.pid)return P[i];return null}
 function route(){
@@ -347,7 +370,7 @@ function route(){
  else if(h==="new"||h==="settings"||h==="discharged"){S.screen=h;S.pid=null}
  else {S.screen="home";S.pid=null}
  if(prev!==S.screen+"|"+S.pid){
-  S.err="";S.pcm=0;S.cp=null;S.past=null;S.clear=true;
+  S.err="";S.pcm=0;S.cp=null;S.past=null;S.showTime={};S.clear=true;
   if(S.screen==="patient"){P=currentList();var p=cur();S.tab=p&&!hasT(p)?"sugar":"temp"}
   window.scrollTo(0,0);
  }
@@ -426,6 +449,7 @@ function flags(p){
   var g=last(p.sugar);
   if(g&&now-g[0]<12*H){if(g[2]<70)f.push(["bad","Low sugar "+g[2]]);else if(g[2]>300)f.push(["bad","High sugar "+g[2]]);else if(g[2]>180)f.push(["warn","Sugar "+g[2]])}
   var d=dueCp(p);if(d)f.push(["due",d+" due"]);
+  var lb=last(p.basal);if(lb&&now-lb[0]>DAY)f.push(["due","Glargine due"]);
  }
  return f;
 }
@@ -504,7 +528,8 @@ function vitals(p){
  if(hasG(p)){
   var g=last(p.sugar);v.push(cell("Glucose",g?'<span class="g-'+gClass(g[2])+'">'+g[2]+'</span><small> mg/dL</small>':"—",g?g[1]+", "+ago(g[0]):"No reading yet"));
   var k=careKey(now),ins=p.sugar.reduce(function(s,x){return careKey(x[0])===k?s+x[3]:s},0);
-  v.push(cell("Insulin today",fmtU(ins)+'<small> U</small>',p.discharged?"":"Next check: "+suggestCp(p)));
+  var bt=basalOn(p,k);
+  v.push(cell("Insulin today",fmtU(ins+bt)+'<small> U</small>',(bt?"Includes glargine "+fmtU(bt)+" U. ":"")+(p.discharged?"":"Next check: "+suggestCp(p))));
  }
  return '<div class="vitals">'+v.join("")+'</div>';
 }
@@ -512,7 +537,7 @@ function patientScreen(){
  var p=cur();
  if(!p)return bar(true)+'<div class="empty">'+(sync.loaded||snapshot.length?"This patient is not on the ward list. They may have been removed on another device.":"Loading patient…")+'</div>';
  var h=bar(true),f=flags(p);
- h+='<div class="ptop"><span class="plate">'+esc(p.bed)+'</span><div><h1>'+esc(p.name)+'</h1><div class="sub">'+typeLong(p.type)+(p.discharged?'<span class="tag-dc">Discharged'+(p.dischargedAt?" "+esc(fmt(p.dischargedAt)):"")+'</span>':"")+'</div></div></div>';
+ h+='<div class="ptop"><span class="plate">'+esc(p.bed)+'</span><div><h1>'+esc(p.name)+'</h1><div class="sub">'+typeLong(p.type)+(p.discharged?'<span class="tag-dc">Discharged'+(p.dischargedAt?" "+esc(fmt(p.dischargedAt)):"")+'</span>':"")+'</div></div><button class="btn quiet share" data-act="share">Share summary</button></div>';
  h+=vitals(p);
  if(f.length)h+='<div class="flags lg">'+f.map(flagHtml).join("")+'</div>';
  if(p.type==="both"){
@@ -525,15 +550,21 @@ function patientScreen(){
  if(!p.discharged)h+='<div class="dc-row"><button class="btn danger" data-act="discharge">Discharge patient</button></div>';
  return h;
 }
-function timeField(value,hint){return '<div class="field"><label for="f-time">Time <span class="hint">'+esc(hint||"leave blank for now")+'</span></label><input id="f-time" type="datetime-local" max="'+nowLocal()+'"'+(value?' value="'+value+'"':"")+'></div>'}
-function errHtml(){return S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':""}
+// "Now" by default; the date-time box appears only when asked for, or when entering past readings.
+function timeField(value,hint,id){
+ id=id||"f-time";
+ if(!value&&!S.showTime[id])return '<div class="timerow"><span><b>Time</b> now</span><button type="button" class="linkbtn" data-act="showtime" data-v="'+id+'">Change time</button></div>';
+ var init=value?"":nowLocal();
+ return '<div class="field"><label for="'+id+'">Time <span class="hint">'+esc(hint||"set when the check was done")+'</span></label><input id="'+id+'" type="datetime-local" max="'+nowLocal()+'" value="'+(value||init)+'"'+(init?' data-init="'+init+'"':"")+'></div>';
+}
+function errHtml(form){return S.err&&(!form||S.errFor===form)?'<p class="err" role="alert">'+esc(S.err)+'</p>':""}
 
 function tempTab(p){
  var h="",now=Date.now();
  if(!p.discharged){
   var tot=pcm24(p),ld=last(p.pcm.filter(function(x){return x[0]<=now}));
-  h+='<div class="cols"><form class="section" data-form="temp" novalidate><h2>Record temperature or PCM</h2>'+errHtml();
-  h+='<div class="field big"><label for="f-temp">Temperature <span class="hint">°F</span></label><input id="f-temp" type="number" step="0.1" min="90" max="110" inputmode="decimal"></div>';
+  h+='<div class="cols"><form class="section" data-form="temp" novalidate><h2>Record temperature or PCM</h2>'+errHtml("temp");
+  h+='<div class="field big"><label for="f-temp">Temperature <span class="hint">°F</span></label><input id="f-temp" type="number" step="0.1" min="90" max="110" inputmode="decimal" enterkeyhint="done"></div>';
   h+='<div class="field"><span class="lbl" id="pcm-l">PCM dose given</span><div class="chips" role="group" aria-labelledby="pcm-l">';
   PCM_DOSES.forEach(function(d){h+='<button type="button" class="chip" data-act="pcm" data-v="'+d+'" aria-pressed="'+(S.pcm===d)+'">'+d+' mg</button>'});
   h+='</div></div><p class="ref">PCM in the last 24 h: <b>'+tot+' of '+PCM_MAX+' mg</b>.'+(ld?" Last dose "+ago(ld[0])+".":"")+'</p>';
@@ -555,16 +586,19 @@ function sugarTab(p){
  if(!p.discharged){
   var past=S.past,today=careKey(Date.now()),day=past?past.day:today;
   var sug=suggestCp(p),sel=past?(S.cp||nextMissing(p,day,-1)||"FBS"):(S.cp||sug),done=doneOn(p,day);
-  h+='<div class="cols"><form class="section" data-form="sugar" novalidate><div class="formhead"><h2>'+(past?"Record past sugar check":"Record sugar check")+'</h2><button type="button" class="linkbtn" data-act="past" data-v="'+(past?"off":"on")+'">'+(past?"Back to now":"Enter past readings")+'</button></div>'+errHtml();
+  h+='<div class="cols"><div class="stack"><form class="section" data-form="sugar" novalidate><div class="formhead"><h2>'+(past?"Record past sugar check":"Record sugar check")+'</h2><button type="button" class="linkbtn" data-act="past" data-v="'+(past?"off":"on")+'">'+(past?"Back to now":"Enter past readings")+'</button></div>'+errHtml("sugar");
   if(past)h+='<div class="field"><label for="f-day">Day</label><input id="f-day" type="date" value="'+day+'" min="'+addDays(today,-13)+'" max="'+today+'"></div>';
   h+='<div class="field"><span class="lbl" id="cp-l">Checkpoint</span><div class="chips" role="group" aria-labelledby="cp-l">';
   CPS.forEach(function(c){var due=!past&&c===sug;h+='<button type="button" class="chip'+(due?" due":"")+'" data-act="cp" data-v="'+esc(c)+'" aria-pressed="'+(sel===c)+'"'+(due?' title="Due now"':"")+'>'+esc(c)+(done[c]?' <span class="ck" aria-label="recorded">✓</span>':"")+'</button>'});
   h+='</div></div>';
   var have=done[sel],pk=addDays(day,-1),prev=doneOn(p,pk)[sel];
-  h+='<p class="ref">'+(have?esc(sel)+" "+dayPhrase(day)+" is already recorded: <b>"+have[2]+" mg/dL, "+fmtU(have[3])+" U</b>. ":"")+(prev?esc(sel)+" "+dayPhrase(pk)+": <b>"+prev[2]+" mg/dL, "+fmtU(prev[3])+" U</b>.":"No "+esc(sel)+" recorded "+dayPhrase(pk)+".")+'</p>';
-  h+='<div class="grid2"><div class="field big"><label for="f-glu">Glucose <span class="hint">mg/dL</span></label><input id="f-glu" type="number" step="1" min="20" max="800" inputmode="numeric"></div>';
-  h+='<div class="field big"><label for="f-ins">Insulin <span class="hint">units, 0 if none</span></label><input id="f-ins" type="number" step="0.5" min="0" max="100" inputmode="decimal"></div></div>';
+  h+='<p class="ref">'+(have?esc(sel)+" "+dayPhrase(day)+" is already recorded: <b>"+have[2]+" mg/dL, "+fmtIns(have[3])+"</b>. ":"")+(prev?esc(sel)+" "+dayPhrase(pk)+": <b>"+prev[2]+" mg/dL, "+fmtIns(prev[3])+"</b>.":"No "+esc(sel)+" recorded "+dayPhrase(pk)+".")+'</p>';
+  var qs=prev&&prev[3]>0?[[prev[3],"Same as yesterday, "+fmtU(prev[3])+" U",1],[prev[3]-2,fmtU(prev[3]-2)+" U"],[prev[3]+2,fmtU(prev[3]+2)+" U"]].filter(function(q){return q[0]>0}):[[2,"2 U"],[4,"4 U"],[6,"6 U"],[8,"8 U"]];
+  h+='<div class="field big"><label for="f-glu">Glucose <span class="hint">mg/dL</span></label><input id="f-glu" type="number" step="1" min="20" max="800" inputmode="numeric" enterkeyhint="next" autocomplete="off"></div>';
+  h+='<div class="field big"><label for="f-ins">Insulin <span class="hint">units, leave blank if none</span></label><input id="f-ins" type="number" step="0.5" min="0" max="100" inputmode="decimal" enterkeyhint="done" placeholder="None" autocomplete="off">';
+  h+='<div class="qchips" role="group" aria-label="Quick insulin doses">'+qs.map(function(q){return '<button type="button" class="qchip'+(q[2]?" hi":"")+'" data-act="ins" data-t="f-ins" data-v="'+q[0]+'">'+esc(q[1])+'</button>'}).join("")+'</div></div>';
   h+=(past?timeField(toLocalInput(cpTs(day,sel)),"usual time for "+sel+", change if needed"):timeField())+'<button class="btn wide" type="submit">Save '+esc(sel)+(past?" for "+esc(shortDay(day)):"")+'</button></form>';
+  h+=basalForm(p)+'</div>';
  }
  h+='<section class="section"><h2>Glucose chart</h2>';
  if(p.sugar.length){
@@ -573,10 +607,54 @@ function sugarTab(p){
   h+='<div class="legend"><span><i class="sw" style="background:var(--green-bg)"></i>Target 140 to 180 mg/dL</span><span><i class="sw" style="background:var(--red-bg)"></i>Below 70 mg/dL</span></div>';
  } else h+='<p class="empty-s">No sugar checks yet. The chart starts with the first reading.</p>';
  h+='</section>'+(p.discharged?"":"</div>");
+ h+=insights(p);
  h+='<section class="section"><h2>Insulin flowsheet</h2>'+flowsheet(p)+'</section>';
- var items=p.sugar.slice().reverse().map(function(e){return ["sugar",e,e[1]+": "+e[2]+"\u00a0mg/dL, "+fmtU(e[3])+"\u00a0U",e[4]]});
+ var items=p.sugar.map(function(e){return ["sugar",e,e[1]+": "+e[2]+"\u00a0mg/dL, "+fmtIns(e[3]),e[4]]}).concat(p.basal.map(function(e){return ["basal",e,"Glargine "+fmtU(e[1])+"\u00a0U",e[2]]})).sort(function(a,b){return b[1][0]-a[1][0]});
  h+='<section class="section"><h2>Sugar log</h2>'+logList(p,items)+'</section>';
  return h;
+}
+function basalForm(p){
+ var lb=last(p.basal),now=Date.now(),h='<form class="section" data-form="basal" novalidate><div class="formhead"><h2>Glargine</h2>';
+ if(lb)h+=now-lb[0]>DAY?'<span class="flag due">Due</span>':'<span class="flag">Given '+esc(ago(lb[0]))+'</span>';
+ h+='</div>'+errHtml("basal");
+ h+='<p class="ref">'+(lb?"Last dose <b>"+fmtU(lb[1])+" U</b>, "+esc(fmt(lb[0]))+".":"Long-acting insulin. No dose recorded yet.")+'</p>';
+ h+='<div class="field big"><label for="f-bas">Dose <span class="hint">units</span></label><input id="f-bas" type="number" step="1" min="1" max="100" inputmode="numeric" enterkeyhint="done" autocomplete="off">';
+ if(lb)h+='<div class="qchips" role="group" aria-label="Quick glargine doses">'+[lb[1]-2,lb[1],lb[1]+2].filter(function(u){return u>0}).map(function(u){return '<button type="button" class="qchip'+(u===lb[1]?" hi":"")+'" data-act="ins" data-t="f-bas" data-v="'+u+'">'+fmtU(u)+' U'+(u===lb[1]?", last dose":"")+'</button>'}).join("")+'</div>';
+ h+='</div>'+timeField("","set when it was given","f-btime")+'<button class="btn wide" type="submit">Save glargine</button></form>';
+ return h;
+}
+// Per care day: mean, range, share of readings in 70–180 and lows; plus fasting sugar beside the glargine given the night before.
+function insights(p){
+ if(!p.sugar.length)return "";
+ var days={};p.sugar.forEach(function(x){var k=careKey(x[0]);(days[k]=days[k]||[]).push(x[2])});
+ var keys=Object.keys(days).sort().reverse().slice(0,3);
+ var h='<section class="section"><h2>Sugar control</h2><div class="ins-grid"><div class="sheetwrap"><table class="flow mini"><thead><tr><th scope="col" style="width:31%">Day</th><th scope="col" style="width:17%">Mean</th><th scope="col" style="width:21%">Range</th><th scope="col" style="width:17%">In 70–180</th><th scope="col" style="width:14%">Lows</th></tr></thead><tbody>';
+ keys.forEach(function(k){
+  var g=days[k],mean=Math.round(g.reduce(function(s,v){return s+v},0)/g.length),inr=g.filter(function(v){return v>=70&&v<=180}).length,lows=g.filter(function(v){return v<70}).length;
+  h+='<tr><th scope="row">'+esc(careLabel(k))+'</th><td><b class="g-'+gClass(mean)+'">'+mean+'</b></td><td>'+Math.min.apply(null,g)+'–'+Math.max.apply(null,g)+'</td><td>'+Math.round(inr*100/g.length)+'%</td><td'+(lows?' class="g-low"':"")+'>'+lows+'</td></tr>';
+ });
+ h+='</tbody></table></div>';
+ if(p.basal.length){
+  h+='<div class="sheetwrap"><table class="flow mini"><thead><tr><th scope="col" style="width:40%">Morning</th><th scope="col" style="width:30%">FBS</th><th scope="col" style="width:30%">Glargine the night before</th></tr></thead><tbody>';
+  keys.forEach(function(k){
+   var f=doneOn(p,k).FBS,b=basalOn(p,addDays(k,-1));
+   h+='<tr><th scope="row">'+esc(careLabel(k))+'</th><td>'+(f?'<b class="g-'+gClass(f[2])+'">'+f[2]+'</b>':'<span class="muted">—</span>')+'</td><td>'+(b?fmtU(b)+" U":'<span class="muted">None</span>')+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+ }
+ return h+'</div><p class="ref" style="margin:8px 0 0">Lows are readings below 70 mg/dL.</p></section>';
+}
+function summaryText(p){
+ var now=Date.now(),L=[p.bed+" "+p.name+", "+fmt(now)];
+ if(hasT(p)){var t=last(p.temp);L.push("Temperature: "+(t?t[1].toFixed(1)+" °F, "+ago(t[0]):"no reading")+". PCM in last 24 h: "+pcm24(p)+" mg.")}
+ if(hasG(p)){
+  [careKey(now),addDays(careKey(now),-1)].forEach(function(k){
+   var es=p.sugar.filter(function(x){return careKey(x[0])===k}),b=basalOn(p,k),u=es.reduce(function(s,x){return s+x[3]},0);
+   L.push(careLabel(k)+": "+(es.length?es.map(function(x){return x[1]+" "+x[2]+(x[3]?" ("+fmtU(x[3])+" U)":"")}).join(", "):"no sugar checks")+". Short-acting "+fmtU(u)+" U"+(b?", glargine "+fmtU(b)+" U":"")+".");
+  });
+  var lb=last(p.basal);if(lb)L.push("Last glargine: "+fmtU(lb[1])+" U, "+fmt(lb[0])+".");
+ }
+ return L.join("\n");
 }
 function logList(p,items){
  if(!items.length)return '<p class="empty-s">No entries yet.</p>';
@@ -590,21 +668,25 @@ function logList(p,items){
 function flowsheet(p){
  var days={};
  p.sugar.forEach(function(x){var k=careKey(x[0]);(days[k]=days[k]||{all:[]}).all.push(x);(days[k][x[1]]=days[k][x[1]]||[]).push(x)});
+ p.basal.forEach(function(x){var k=careKey(x[0]);days[k]=days[k]||{all:[]}});
  if(!p.discharged){var tk=careKey(Date.now());for(var b=0;b<3;b++){var bk=addDays(tk,-b);days[bk]=days[bk]||{all:[]}}}
  var keys=Object.keys(days).sort().reverse().slice(0,7);
  if(!keys.length)return '<p class="empty-s">No entries yet.</p>';
  var h='<div class="sheetwrap"><table class="flow"><thead><tr><th scope="col">Day</th>';
  CPS.forEach(function(c){h+='<th scope="col">'+esc(c)+'</th>'});
+ var hasB=p.basal.length>0;
+ if(hasB)h+='<th scope="col">Glargine</th>';
  h+='<th scope="col">Insulin total</th></tr></thead><tbody>';
  keys.forEach(function(k){
-  var d=days[k],tot=d.all.reduce(function(s,x){return s+x[3]},0);
+  var d=days[k],bd=basalOn(p,k),tot=d.all.reduce(function(s,x){return s+x[3]},0)+bd;
   h+='<tr><th scope="row">'+esc(careLabel(k))+'</th>';
   CPS.forEach(function(c){
    var es=d[c];
    if(!es){h+=!p.discharged&&cpTs(k,c)<=Date.now()?'<td><button class="fill" data-act="fill" data-day="'+k+'" data-cp="'+esc(c)+'" aria-label="Add '+esc(c)+' for '+esc(careLabel(k))+'">+</button></td>':'<td><span>—</span></td>';return}
    var e=es[es.length-1],u=es.reduce(function(s,x){return s+x[3]},0);
-   h+='<td><b class="g-'+gClass(e[2])+'">'+e[2]+'</b><span>'+fmtU(u)+' U'+(es.length>1?" ("+es.length+" checks)":"")+'</span></td>';
+   h+='<td><b class="g-'+gClass(e[2])+'">'+e[2]+'</b><span>'+(u?fmtU(u)+' U':'none')+(es.length>1?" ("+es.length+" checks)":"")+'</span></td>';
   });
+  if(hasB)h+='<td>'+(bd?'<b>'+fmtU(bd)+'\u00a0U</b>':'<span>—</span>')+'</td>';
   h+='<td class="tot">'+fmtU(tot)+' U</td></tr>';
  });
  return h+'</tbody></table></div><p class="ref" style="margin:8px 0 0">Each day runs from 4 AM, so the 3 AM check counts with the night before.'+(p.discharged?"":" Tap + to enter a missed check.")+'</p>';
@@ -700,7 +782,7 @@ toastEl.addEventListener("click",function(e){if(e.target.hasAttribute("data-undo
 
 function commit(ops,msg,undoable){
  ops.forEach(function(o){outbox.push(o)});saveOutbox();
- S.err="";S.clear=true;render();
+ S.err="";S.showTime={};S.clear=true;render();
  toast(msg,undoable===false?null:function(){
   ops.slice().reverse().forEach(function(o){removeEntry(o.pid,o.type,o.data.ts)});
   saveOutbox();render();toast("Undone");tick();
@@ -716,13 +798,14 @@ function removeEntry(pid,kind,ts){
 function reAdd(pid,kind,e){
  if(kind==="temp")return mkOp("temp",pid,{ts:e[0],value:e[1],by:e[2]||""});
  if(kind==="pcm")return mkOp("pcm",pid,{ts:e[0],mg:e[1],by:e[2]||""});
+ if(kind==="basal")return mkOp("basal",pid,{ts:e[0],units:e[1],by:e[2]||""});
  return mkOp("sugar",pid,{ts:e[0],cp:e[1],glucose:e[2],insulin:e[3],by:e[4]||""});
 }
-function fail(m){S.err=m;render();var f=root.querySelector("form");if(f)f.scrollIntoView({block:"nearest"});return null}
+function fail(m){S.err=m;S.errFor=S.lastForm||"";render();var f=root.querySelector("form");if(f)f.scrollIntoView({block:"nearest"});return null}
 function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
-function readTime(){
- var v=val("f-time"),now=Date.now();
- if(!v)return Math.floor(now/60000)*60000;
+function readTime(id){
+ var el=document.getElementById(id||"f-time"),v=el?el.value.trim():"",now=Date.now();
+ if(!v||(el.dataset.init&&v===el.dataset.init))return Math.floor(now/60000)*60000;
  var t=new Date(v).getTime();
  if(!isFinite(t))return fail("Enter a valid date and time, or leave the time blank for now.");
  if(t>now+60000)return fail("The time can't be in the future.");
@@ -767,7 +850,7 @@ var forms={
   var cp=S.cp||suggestCp(p),gs=val("f-glu"),is=val("f-ins");
   var g=Number(gs),ins=Number(is);
   if(gs===""||!isFinite(g)||g<20||g>800)return fail("Enter a glucose reading between 20 and 800 mg/dL.");
-  if(is==="")return fail("Enter the insulin units given, or 0 if none was given.");
+  if(is==="")ins=0;
   if(!isFinite(ins)||ins<0||ins>100)return fail("Insulin must be between 0 and 100 units.");
   var ts=readTime();if(ts===null)return;
   var k=careKey(ts),dup=p.sugar.filter(function(x){return careKey(x[0])===k&&x[1]===cp})[0];
@@ -780,7 +863,17 @@ var forms={
    while(!nx&&nd<today){nd=addDays(nd,1);nx=nextMissing(p,nd,-1)}
    if(nx){S.past={day:nd};S.cp=nx}else{S.past=null;S.cp=null;tail=". Past readings are caught up"}
   }else S.cp=null;
-  commit([mkOp("sugar",p.id,{ts:ts,cp:cp,glucose:g,insulin:ins,by:user()})],"Saved "+cp+": "+g+" mg/dL"+(g<70?" (low)":g>300?" (high)":"")+", "+fmtU(ins)+" U"+tail);
+  commit([mkOp("sugar",p.id,{ts:ts,cp:cp,glucose:g,insulin:ins,by:user()})],"Saved "+cp+": "+g+" mg/dL"+(g<70?" (low)":g>300?" (high)":"")+", "+(ins?fmtU(ins)+" U":"no insulin")+tail);
+ },
+ basal:function(){
+  var p=cur();if(!p||p.discharged)return;
+  var us=val("f-bas"),u=Number(us);
+  if(us===""||!isFinite(u)||u<1||u>100)return fail("Enter the glargine dose in units, between 1 and 100.");
+  var ts=readTime("f-btime");if(ts===null)return;
+  var near=p.basal.filter(function(x){return Math.abs(x[0]-ts)<16*H})[0];
+  if(near&&!confirm("Glargine "+fmtU(near[1])+" U is already recorded at "+fmt(near[0])+".\n\nRecord another dose?"))return;
+  u=Math.round(u*2)/2;
+  commit([mkOp("basal",p.id,{ts:ts,units:u,by:user()})],"Saved glargine "+fmtU(u)+" U");
  },
  settings:function(){
   var api=val("s-api").replace(/\/+$/,""),tok=val("s-token");
@@ -801,6 +894,13 @@ var actions={
  open:function(b){go("p/"+encodeURIComponent(b.dataset.id))},
  retry:function(){setSync("busy");render();tick()},
  dismiss:function(b){rejected.splice(Number(b.dataset.i),1);render()},
+ showtime:function(b){S.showTime[b.dataset.v]=true;render();var t=document.getElementById(b.dataset.v);if(t)t.focus()},
+ ins:function(b){var t=document.getElementById(b.dataset.t);if(t){t.value=b.dataset.v;root.querySelectorAll('.qchip[data-t="'+b.dataset.t+'"]').forEach(function(q){q.classList.toggle("on",q===b)})}},
+ share:function(){
+  var p=cur();if(!p)return;var txt=summaryText(p);
+  if(navigator.share){navigator.share({title:"Ward Monitor: "+p.bed,text:txt}).catch(function(){})}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt).then(function(){toast("Summary copied")},function(){toast("Couldn't copy the summary")})}
+ },
  tab:function(b){S.tab=b.dataset.v;S.err="";render()},
  type:function(b){S.newType=b.dataset.v;render()},
  pcm:function(b){var d=Number(b.dataset.v);S.pcm=S.pcm===d?0:d;render()},
@@ -819,7 +919,7 @@ var actions={
   var p=cur();if(!p||p.discharged)return;
   var kind=b.dataset.kind,ts=Number(b.dataset.ts),e=null;
   p[kind].forEach(function(x){if(x[0]===ts)e=x});if(!e)return;
-  var label=kind==="temp"?e[1].toFixed(1)+" °F":kind==="pcm"?"PCM "+e[1]+" mg":e[1]+" "+e[2]+" mg/dL";
+  var label=kind==="temp"?e[1].toFixed(1)+" °F":kind==="pcm"?"PCM "+e[1]+" mg":kind==="basal"?"glargine "+fmtU(e[1])+" U":e[1]+" "+e[2]+" mg/dL";
   if(!confirm("Delete "+label+" recorded "+fmt(ts)+"?"))return;
   removeEntry(p.id,kind,ts);saveOutbox();render();
   toast("Deleted "+label,function(){commit([reAdd(p.id,kind,e)],"Restored "+label,false)});
@@ -839,7 +939,9 @@ var actions={
  }
 };
 root.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(b&&actions[b.dataset.act]){e.preventDefault();actions[b.dataset.act](b,e)}});
-root.addEventListener("submit",function(e){e.preventDefault();var f=e.target.getAttribute("data-form");if(forms[f])forms[f]()});
+root.addEventListener("submit",function(e){e.preventDefault();var f=e.target.getAttribute("data-form");S.lastForm=f;if(forms[f])forms[f]()});
+// On a phone keypad, Next in the glucose box moves to insulin instead of saving.
+root.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="f-glu"){e.preventDefault();var n=document.getElementById("f-ins");if(n)n.focus()}});
 root.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;render()}});
 root.addEventListener("change",function(e){
  if(e.target.id!=="f-day"||!S.past)return;

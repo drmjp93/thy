@@ -21,6 +21,10 @@ Served at thy.drmjp93.in (GitHub Pages, `CNAME`).
 - Alerts: temp ≥100.4 °F, glucose <70 / >180 / >300, PCM ≥4000 mg/24 h, current checkpoint due. PCM warnings for a gap under 4 h or a total over 4000 mg.
 
 - Past sugar readings: "Enter past readings" in the sugar form, or + on an empty flowsheet cell. Day is picked once, time fills from the checkpoint's usual hour (FBS 07:00, BL 12:30, Noon PPBS 14:30, BD 19:00, Dinner PPBS 21:30, 3 AM 03:00 next morning), and each save moves to the next empty checkpoint, then the next day, then back to now.
+- Insulin left blank on a sugar check is saved as 0 and shown as "no insulin". Quick dose chips: yesterday's dose for that checkpoint ±2, else 2/4/6/8 U.
+- Glargine (long-acting): stored through the sugar route as checkpoint "Glargine", glucose 0, insulin = units. The front end moves these into `p.basal`. Ward board flags "Glargine due" after 24 h. If the worker validates checkpoint names or glucose ≥ 20, it must accept this.
+- Sugar tab: "Sugar control" table (mean, range, % in 70–180, lows per care day) and FBS beside the previous night's glargine. "Share summary" sends a plain-text handover (share sheet, else clipboard).
+- Time is "now" by default; "Change time" reveals the date-time box.
 - Background redraws wait while an input is focused or a press is in progress.
 
 ## Known issues / pending
