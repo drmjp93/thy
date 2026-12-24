@@ -529,7 +529,7 @@ function vitals(p){
   var g=last(p.sugar);v.push(cell("Glucose",g?'<span class="g-'+gClass(g[2])+'">'+g[2]+'</span><small> mg/dL</small>':"—",g?g[1]+", "+ago(g[0]):"No reading yet"));
   var k=careKey(now),ins=p.sugar.reduce(function(s,x){return careKey(x[0])===k?s+x[3]:s},0);
   var bt=basalOn(p,k);
-  v.push(cell("Insulin today",fmtU(ins+bt)+'<small> U</small>',(bt?"Includes glargine "+fmtU(bt)+" U. ":"")+(p.discharged?"":"Next check: "+suggestCp(p))));
+  v.push(cell(p.basal.length?"Short-acting today":"Insulin today",fmtU(ins)+'<small> U</small>',(bt?"Glargine "+fmtU(bt)+" U, counted separately. ":"")+(p.discharged?"":"Next check: "+suggestCp(p))));
  }
  return '<div class="vitals">'+v.join("")+'</div>';
 }
@@ -676,9 +676,9 @@ function flowsheet(p){
  CPS.forEach(function(c){h+='<th scope="col">'+esc(c)+'</th>'});
  var hasB=p.basal.length>0;
  if(hasB)h+='<th scope="col">Glargine</th>';
- h+='<th scope="col">Insulin total</th></tr></thead><tbody>';
+ h+='<th scope="col">'+(hasB?"Short-acting total":"Insulin total")+'</th></tr></thead><tbody>';
  keys.forEach(function(k){
-  var d=days[k],bd=basalOn(p,k),tot=d.all.reduce(function(s,x){return s+x[3]},0)+bd;
+  var d=days[k],bd=basalOn(p,k),tot=d.all.reduce(function(s,x){return s+x[3]},0);
   h+='<tr><th scope="row">'+esc(careLabel(k))+'</th>';
   CPS.forEach(function(c){
    var es=d[c];
