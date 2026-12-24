@@ -3,324 +3,857 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111827">
+<meta name="theme-color" content="#F4F7F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1720" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Ward Monitor">
 <title>Ward Monitor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%2317263F'/%3E%3Cpolyline points='8,40 20,40 26,22 34,48 40,30 56,30' fill='none' stroke='%23F0786B' stroke-width='5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f4f6;--fg:#111827;--card:#fff;--border:#e5e7eb;--muted:#6b7280;--soft:#f8fafc;--accent:#2563eb;--accent-fg:#ffffff;
-padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0b0f17;--fg:#e5e7eb;--card:#151b26;--border:#2a3140;--muted:#8b93a3;--soft:#10151f;--accent:#60a5fa;--accent-fg:#0b0f17}}
-*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
-button,input{font:inherit;color:inherit}button{cursor:pointer}
-.app{max-width:760px;margin:auto;min-height:100vh;padding:14px 14px 80px}
-.top{margin-bottom:8px}.actionbar{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
-.actionbar button{white-space:nowrap;flex:0 0 auto}
-.brand{font-size:20px;font-weight:800}.muted{color:var(--muted)}.tiny{font-size:11px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-h2{font-size:16px;margin:0 0 8px}h3{font-size:13.5px;margin:0 0 7px}
-.btn{border:0;border-radius:12px;background:#111827;color:#fff;padding:9px 13px;font-weight:750;font-size:14px}
-.btn.light{background:var(--border);color:var(--fg)}.btn.danger{background:#b91c1c;color:#fff}.btn.full{width:100%;padding:12px}
-.pills{display:flex;flex-wrap:wrap;gap:7px}
-.pill{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:700;font-size:13.5px;white-space:nowrap}
-.pill.on{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:800}.pill.next{box-shadow:0 0 0 3px #93c5fd66}
-.field{margin:8px 0}label{display:block;font-size:11px;color:var(--muted);font-weight:750;margin-bottom:5px}
-input{width:100%;border:1px solid var(--border);border-radius:13px;padding:12px;outline:none;background:var(--card);color:var(--fg)}
-input:focus{border-color:#111827}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.metric{background:var(--soft);border:1px solid var(--border);border-radius:12px;padding:9px}
-.metric b{font-size:17px;display:block}.metric span{font-size:10.5px;color:var(--muted)}
-.patient{padding:14px;display:flex;justify-content:space-between;align-items:center}
-.name{font-size:17px;font-weight:800}.bed{font-size:12px;color:var(--muted);margin-top:3px}
-.badge{font-size:11px;font-weight:800;padding:6px 8px;border-radius:999px;background:#eef2f7;color:#111827}
-.fever{background:#fff7ed;color:#9a3412}.sugar{background:#eff6ff;color:#1d4ed8}.both{background:#f5f3ff;color:#6d28d9}
-.tabs{display:flex;gap:7px;overflow:auto;margin-bottom:12px}.tabs .pill{white-space:nowrap}
-.notice{padding:11px 12px;border:1px solid var(--border);border-radius:13px;background:var(--soft);font-size:13px}
-.notice.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.notice.good{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
-.timeline{display:flex;flex-direction:column;gap:7px;max-height:340px;overflow-y:auto}
-.event{display:flex;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:12px;padding:10px}
-.event b{font-size:13px}.event small{color:var(--muted)}.event time{font-size:11px;color:var(--muted);white-space:nowrap}
-.event2{display:flex;align-items:stretch;border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.event2 .e-left{padding:10px;flex:1;min-width:0}
-.event2 .e-left b{font-size:13px;display:block}
-.event2 .e-left .tiny{margin-top:3px}
-.event2 .e-ins{background:var(--accent);color:var(--accent-fg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 16px;font-size:19px;font-weight:800;min-width:56px}
-.event2 .e-ins span{font-size:9.5px;font-weight:700;margin-top:-2px}
-canvas{width:100%;height:240px;display:block}.graph{border:1px solid var(--border);border-radius:14px;padding:8px;overflow-x:auto}
-.legend{font-size:11px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
-.line{display:inline-block;width:22px;border-top:3px solid var(--accent);vertical-align:middle}
-.dot{display:inline-block;width:22px;border-top:2px dotted #9ca3af;vertical-align:middle}
-.review{display:grid;grid-template-columns:.9fr .75fr .7fr .75fr .7fr;border-bottom:1px solid var(--border);padding:8px 0;font-size:11.5px;gap:2px}
-.review:last-child{border-bottom:0}.empty{text-align:center;padding:28px;color:var(--muted)}
+:root{
+ --paper:#F4F7F6;--sheet:#FFFFFF;--ink:#17263F;--ink2:#56667B;--rule:#D3DDDA;--grid:#E6EEEB;--grid2:#C9D7D3;
+ --red:#C0392B;--red-bg:#FBE9E6;--blue:#1D5FB8;--blue-bg:#E6EEFA;--green:#2F7A55;--green-bg:#E3F2E9;--amber:#9A5C06;--amber-bg:#FBEFD9;
+ --font:"Atkinson Hyperlegible",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+ color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){:root{
+ --paper:#0F1720;--sheet:#16212D;--ink:#E6EDF3;--ink2:#9AAAB9;--rule:#2B3948;--grid:#1C2834;--grid2:#2C3B4A;
+ --red:#F0786B;--red-bg:#3A1F1E;--blue:#7DAAF0;--blue-bg:#1A2A40;--green:#6CC79B;--green-bg:#16302A;--amber:#E6AA4F;--amber-bg:#3A2C16}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2{margin:0;line-height:1.2}
+.app{max-width:1080px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 72px)}
+.grow{flex:1}
+
+/* top bar */
+.bar{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.brand{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sync{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink2);background:var(--sheet);border:1px solid var(--rule);border-radius:999px;padding:6px 11px;min-height:36px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--green);flex:none}
+.sync.off i{background:var(--amber)}.sync.busy i{background:var(--blue)}
+.icon-btn{width:44px;height:44px;display:inline-grid;place-items:center;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);flex:none}
+
+/* buttons */
+.btn{border:1px solid transparent;border-radius:8px;padding:10px 16px;font-weight:700;font-size:15px;background:var(--ink);color:var(--paper);min-height:44px}
+.btn.quiet{background:var(--sheet);border-color:var(--rule);color:var(--ink)}
+.btn.danger{background:transparent;border-color:var(--red);color:var(--red)}
+.btn.wide{width:100%}
+
+/* notices */
+.note{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sheet);border:1px solid var(--rule);border-left:4px solid var(--blue);border-radius:0 8px 8px 0;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.note.warn{border-left-color:var(--amber)}.note.bad{border-left-color:var(--red)}
+.note .btn{min-height:36px;padding:6px 12px;font-size:14px}
+.empty{padding:32px 16px;text-align:center;color:var(--ink2);background:var(--sheet);border:1px dashed var(--grid2);border-radius:10px}
+.empty .btn{margin-top:12px}
+.empty-s{color:var(--ink2);margin:0}
+
+/* home */
+.tools{display:flex;gap:10px;margin-bottom:14px}
+.tools input{flex:1;min-width:0}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 10px}
+.sechead h2{font-size:17px}.sechead span{font-size:14px;color:var(--ink2)}
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.tile{display:block;width:100%;text-align:left;background:var(--sheet);border:1px solid var(--rule);border-left:6px solid var(--grid2);border-radius:10px;padding:12px 14px 14px}
+.tile:hover{border-color:var(--grid2)}
+.tile.s-bad{border-left-color:var(--red)}.tile.s-warn{border-left-color:var(--amber)}.tile.s-ok{border-left-color:var(--green)}
+.tile-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bedno{display:block;font-size:30px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.kind{font-size:13px;color:var(--ink2);text-align:right}
+.who{display:block;font-size:17px;font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+.reads{display:flex;gap:20px;margin-top:10px;font-size:13px;color:var(--ink2)}
+.reads>span{display:block}
+.reads b{display:block;font-size:20px;color:var(--ink)}
+.reads b small{font-size:13px;font-weight:400;color:var(--ink2)}
+.flags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.flag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--grid);color:var(--ink)}
+.flag.bad{background:var(--red-bg);color:var(--red)}.flag.warn{background:var(--amber-bg);color:var(--amber)}.flag.due{background:var(--blue-bg);color:var(--blue)}
+.flags.lg{margin:0 0 14px}.flags.lg .flag{font-size:14px;padding:5px 10px}
+.pending{display:inline-block;font-size:12px;font-weight:700;color:var(--amber)}
+.foot{margin-top:18px}
+
+/* patient */
+.ptop{display:flex;align-items:center;gap:14px}
+.plate{font-size:34px;font-weight:700;line-height:1;border:2px solid var(--ink);border-radius:8px;padding:6px 10px;letter-spacing:-.02em;flex:none}
+.ptop h1{font-size:24px;overflow-wrap:anywhere}
+.sub{color:var(--ink2);font-size:14px;margin-top:2px}
+.tag-dc{display:inline-block;margin-left:8px;font-size:13px;font-weight:700;color:var(--amber)}
+.vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:10px;overflow:hidden;margin:16px 0 14px}
+.vital{background:var(--sheet);padding:10px 12px}
+.vital .k{font-size:13px;color:var(--ink2)}
+.vital .v{font-size:26px;font-weight:700;line-height:1.15}
+.vital .v small{font-size:14px;font-weight:400;color:var(--ink2)}
+.vital .t{font-size:13px;color:var(--ink2)}
+.vital.warn .v{color:var(--amber)}
+.t-bad,.g-low,.g-vhigh{color:var(--red)}.t-warn,.g-high{color:var(--amber)}.g-ok{color:var(--green)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule);margin-bottom:14px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font-weight:700;color:var(--ink2);min-height:44px;white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.section{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:14px;margin-bottom:12px;min-width:0}
+.section h2{font-size:17px;margin-bottom:12px}
+.cols{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:12px;align-items:start}
+.cols>.section{margin-bottom:0}
+.cols+.section{margin-top:12px}
+@media (max-width:780px){.cols{grid-template-columns:minmax(0,1fr)}}
+.dc-row{margin-top:20px;display:flex;justify-content:flex-end}
+
+/* forms */
+.field{margin-bottom:12px}
+label,.lbl{display:block;font-size:14px;font-weight:700;margin-bottom:5px}
+.hint{font-weight:400;color:var(--ink2)}
+input[type=text],input[type=number],input[type=date],input[type=datetime-local],input[type=url],input[type=search],input[type=password]{width:100%;border:1px solid var(--grid2);border-radius:8px;padding:9px 12px;background:var(--paper);min-height:44px;font-size:17px}
+input:focus{border-color:var(--blue)}
+.big input{font-size:26px;font-weight:700;padding:6px 12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--grid2);background:var(--sheet);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;min-height:40px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.chip.due{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.chip .ck{font-weight:400;opacity:.75}
+.err{color:var(--red);font-weight:700;font-size:14px;margin:0 0 10px}
+.ref{font-size:14px;color:var(--ink2);margin:0 0 12px}
+.ref b{color:var(--ink)}
+.formhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+.formhead h2{margin:0}
+.linkbtn{background:none;border:0;padding:6px 0;min-height:36px;color:var(--blue);font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.fill{min-width:40px;min-height:36px;border:0;border-radius:6px;background:var(--blue-bg);color:var(--blue);font-weight:700;font-size:18px}
+.fill:hover{background:var(--blue);color:var(--paper)}
+
+/* chart */
+.chart canvas{display:block;width:100%;height:240px}
+@media (min-width:780px){.chart canvas{height:290px}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);margin-top:8px}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:6px;border:1px solid var(--grid2)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.tri{display:inline-block;width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-bottom:9px solid var(--blue);margin-right:6px}
+
+/* logs and flowsheet */
+.log{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto}
+.log li{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--grid)}
+.log li:last-child{border-bottom:0}
+.log time{font-size:13px;color:var(--ink2);width:112px;flex:none}
+.log .what{flex:1;min-width:0;font-weight:700}
+.log .by{display:block;font-size:12px;color:var(--ink2);font-weight:400}
+.del{border:1px solid transparent;background:none;color:var(--ink2);width:40px;height:40px;border-radius:6px;font-size:20px;line-height:1;flex:none}
+.del:hover{border-color:var(--rule);color:var(--red)}
+.sheetwrap{overflow-x:auto}
+table.flow{border-collapse:collapse;width:100%;min-width:600px;font-size:14px}
+.flow th,.flow td{border:1px solid var(--grid2);padding:6px 4px;text-align:center}
+.flow thead th{font-size:13px;color:var(--ink2);background:var(--paper)}
+.flow th[scope=row]{text-align:left;white-space:nowrap;padding-left:8px;font-size:13px}
+.flow td b{display:block;font-size:17px}
+.flow td span{display:block;font-size:12px;color:var(--ink2)}
+.flow td.tot{font-weight:700}
+.muted{color:var(--ink2)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);background:var(--ink);color:var(--paper);border-radius:10px;padding:8px 8px 8px 16px;display:flex;gap:14px;align-items:center;width:max-content;max-width:calc(100% - 32px);z-index:10;font-size:15px;min-height:48px}
+.toast[hidden]{display:none}
+.toast button{background:transparent;border:1px solid currentColor;color:inherit;border-radius:6px;padding:6px 14px;font-weight:700;min-height:36px}
+@media (prefers-reduced-motion:no-preference){.toast:not([hidden]){animation:rise .18s ease-out}@keyframes rise{from{transform:translate(-50%,10px);opacity:0}}}
+@media print{.bar,.toast,form,.dc-row,.del,.tabs{display:none!important}body{background:#fff}}
 </style>
 </head>
 <body>
-<div id="root"></div>
+<div class="app" id="root"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 <script>
 (function(){
 "use strict";
-var STORE_KEY="wardMonitorV1";
-var API_KEY="wardMonitorApi";
+
+/* ---------- constants ---------- */
+var K={snap:"wardMonitorV1",out:"wardMonitorOutbox",user:"wardMonitorUser",api:"wardMonitorApi",token:"wardMonitorToken"};
 var DEFAULT_API="https://ward-monitor-api.drmjp93.workers.dev";
-var SYNC_STATE="idle";
+var H=3600000,DAY=24*H,CARE_START=4;               // a care day runs 04:00 → 04:00, so 3 AM belongs to the night before
+var CPS=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"];
+var SLOTS=[[4,9,"FBS"],[9,13.5,"BL"],[13.5,17,"Noon PPBS"],[17,20.5,"BD"],[20.5,24,"Dinner PPBS"],[0,4,"3 AM"]];
+var PCM_DOSES=[500,650,900,1000],PCM_MAX=4000,PCM_GAP=4*H,FEVER=100.4;
+var GEAR='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 
-function apiBase(){try{return localStorage.getItem(API_KEY)||DEFAULT_API}catch(e){return DEFAULT_API}}
-function setApiBase(){var n=prompt("Cloudflare Worker URL:",apiBase());if(n===null)return;n=n.trim().replace(/\/$/,"");try{localStorage.setItem(API_KEY,n)}catch(e){}loadFromApi()}
-function apiPost(path,body){var base=apiBase();if(!base)return;return fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(){loadFromApi()}).catch(function(e){SYNC_STATE="error";render()})}
+/* ---------- storage ---------- */
+var ls={
+ get:function(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
+ set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}},
+ del:function(k){try{localStorage.removeItem(k)}catch(e){}},
+ json:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+};
+function user(){return ls.get(K.user,"")}
+function apiBase(){return (ls.get(K.api,"")||DEFAULT_API).replace(/\/+$/,"")}
+function headers(json){var h={};if(json)h["Content-Type"]="application/json";var t=ls.get(K.token,"");if(t)h.Authorization="Bearer "+t;return h}
 
-function seed(){
- var now=Date.now(),H=3600000;
- return [
-  {id:"1",name:"Ramesh Patel",bed:"B-12",type:"both",discharged:false,last:"Noon PPBS",
-   temp:[[now-51*H,100.8],[now-45*H,101.7],[now-39*H,99.4],[now-33*H,102.1],[now-27*H,100.1],[now-20*H,102.4],[now-14*H,99.6],[now-8*H,101.3],[now-2*H,99.1]],
-   pcm:[[now-30*H,1000],[now-22*H,650],[now-15*H,900],[now-8*H,650],[now-3*H,500]],
-   sugar:[[now-26*H,"FBS",126,0],[now-24.5*H,"BL",118,6],[now-23.5*H,"Noon PPBS",184,4],[now-18*H,"BD",132,5],[now-17*H,"Dinner PPBS",162,6],[now-8*H,"3 AM",98,2],[now-2*H,"FBS",121,0],[now-1.2*H,"BL",115,5],[now-0.4*H,"Noon PPBS",176,4]]},
-  {id:"2",name:"Meena Shah",bed:"A-07",type:"sugar",discharged:false,last:null,temp:[],pcm:[],sugar:[]}
- ];
-}
+/* ---------- helpers ---------- */
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function num(v){var n=Number(v);return v!==null&&v!==""&&isFinite(n)?n:null}
+function pad(n){return String(n).padStart(2,"0")}
+function last(a){return a&&a.length?a[a.length-1]:null}
+function byTs(a,b){return a[0]-b[0]}
+function hasT(p){return p.type!=="sugar"}
+function hasG(p){return p.type!=="fever"}
+function fmtU(n){return Number.isInteger(n)?String(n):n.toFixed(1)}
+function fmt(ts){return new Date(ts).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}
+function dur(ms){var m=Math.round(ms/60000);if(m<1)return "under a minute";if(m<60)return m+" min";var h=Math.floor(m/60);if(h<24)return h+" h"+(m%60?" "+(m%60)+" min":"");var d=Math.floor(h/24);return d+" d"+(h%24?" "+(h%24)+" h":"")}
+function ago(ts){var d=Date.now()-ts;return d<60000?"just now":dur(d)+" ago"}
+function toLocalInput(ts){var d=new Date(ts);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())}
+function nowLocal(){return toLocalInput(Date.now())}
+var CP_TIME={"FBS":"07:00","BL":"12:30","Noon PPBS":"14:30","BD":"19:00","Dinner PPBS":"21:30","3 AM":"03:00"};
+function keyDate(k){var a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2])}
+function addDays(k,n){var d=keyDate(k);d.setDate(d.getDate()+n);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function dayPhrase(k){var l=careLabel(k);return l==="Today"?"today":l==="Yesterday"?"yesterday":"on "+l}
+function shortDay(k){return keyDate(k).toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+function cpTs(k,cp){var d=keyDate(k);if(cp==="3 AM")d.setDate(d.getDate()+1);var t=CP_TIME[cp].split(":");d.setHours(+t[0],+t[1],0,0);return d.getTime()}
+function careKey(ts){var d=new Date(ts-CARE_START*H);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function careLabel(k){if(k===careKey(Date.now()))return "Today";if(k===careKey(Date.now()-DAY))return "Yesterday";var a=k.split("-").map(Number);return new Date(a[0],a[1]-1,a[2]).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}
+function slotFor(ts){var d=new Date(ts),h=d.getHours()+d.getMinutes()/60;for(var i=0;i<SLOTS.length;i++)if(h>=SLOTS[i][0]&&h<SLOTS[i][1])return SLOTS[i][2];return "FBS"}
+function doneOn(p,k){var s={};p.sugar.forEach(function(x){if(careKey(x[0])===k)s[x[1]]=x});return s}
+function doneToday(p){return doneOn(p,careKey(Date.now()))}
+// first checkpoint after index `after` on care day k that has no reading and whose usual time has passed
+function nextMissing(p,k,after){var d=doneOn(p,k);for(var i=after+1;i<CPS.length;i++)if(!d[CPS[i]]&&cpTs(k,CPS[i])<=Date.now())return CPS[i];return null}
+function dueCp(p){var c=slotFor(Date.now());return doneToday(p)[c]?null:c}
+function suggestCp(p){var c=slotFor(Date.now()),done=doneToday(p);if(!done[c])return c;var i=CPS.indexOf(c);for(var k=1;k<CPS.length;k++){var n=CPS[(i+k)%CPS.length];if(!done[n])return n}return c}
+function pcm24(p,at){at=at||Date.now();return p.pcm.reduce(function(s,x){return x[0]>at-DAY&&x[0]<=at?s+x[1]:s},0)}
+function tClass(t){return t>=102?"bad":t>=FEVER?"warn":"ok"}
+function gClass(g){return g<70?"low":g>300?"vhigh":g>180?"high":"ok"}
+function typeShort(t){return t==="fever"?"Temp":t==="sugar"?"Sugar":"Temp + sugar"}
+function typeLong(t){return t==="fever"?"Fever and PCM monitoring":t==="sugar"?"Sugar and insulin monitoring":"Fever and sugar monitoring"}
+function bedCmp(a,b){return a.bed.localeCompare(b.bed,undefined,{numeric:true,sensitivity:"base"})}
 
-var patients=[];
-function loadLocalCache(){try{var raw=localStorage.getItem(STORE_KEY);if(raw)return JSON.parse(raw)}catch(e){}return null}
-function save(){try{localStorage.setItem(STORE_KEY,JSON.stringify(patients))}catch(e){}}
-function loadFromApi(){
- var base=apiBase();
- SYNC_STATE="syncing";render();
- fetch(base+"/api/patients").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(data){
-  patients=data;SYNC_STATE="ok";save();render();
- }).catch(function(e){
-  patients=loadLocalCache()||seed();SYNC_STATE="error";render();
+/* ---------- data: server snapshot + local outbox ---------- */
+function normEntries(a,fn){return Array.isArray(a)?a.map(fn).filter(Boolean).sort(byTs):[]}
+function normalize(data){
+ if(!Array.isArray(data))return [];
+ return data.filter(function(p){return p&&typeof p==="object"&&p.id!=null}).map(function(p){
+  return {
+   id:String(p.id),name:String(p.name||"Unnamed patient"),bed:String(p.bed||"No bed"),
+   type:["fever","sugar","both"].indexOf(p.type)>=0?p.type:"both",
+   discharged:!!p.discharged,dischargedAt:num(p.dischargedAt),
+   temp:normEntries(p.temp,function(x){return Array.isArray(x)&&num(x[0])!==null&&num(x[1])!==null?[num(x[0]),num(x[1]),String(x[2]||"")]:null}),
+   pcm:normEntries(p.pcm,function(x){return Array.isArray(x)&&num(x[0])!==null&&num(x[1])!==null?[num(x[0]),num(x[1]),String(x[2]||"")]:null}),
+   sugar:normEntries(p.sugar,function(x){return Array.isArray(x)&&num(x[0])!==null&&typeof x[1]==="string"&&num(x[2])!==null?[num(x[0]),x[1],num(x[2]),num(x[3])||0,String(x[4]||"")]:null})
+  };
  });
 }
-setInterval(function(){if(S.screen==="home")loadFromApi()},15000);
+var snapshot=normalize(ls.json(K.snap,[]));
+var outbox=ls.json(K.out,[]);if(!Array.isArray(outbox))outbox=[];
+var sync={state:snapshot.length?"cached":"busy",msg:"",last:0,loaded:false,fetching:false,flushing:false};
+var rejected=[];
+function saveOutbox(){ls.set(K.out,JSON.stringify(outbox))}
+function mkOp(type,pid,data){return {oid:Date.now().toString(36)+Math.random().toString(36).slice(2,7),type:type,pid:pid,data:data,sent:false}}
 
-var S={screen:"home",pid:null,tab:"summary",newType:"fever",checkpoint:"FBS"};
-var lastSnapshot=null,lastAction=null;
-function snapshot(label){lastSnapshot=JSON.stringify(patients);lastAction=label}
-function undo(){if(!lastSnapshot){return}patients=JSON.parse(lastSnapshot);lastSnapshot=null;lastAction=null;save();render()}
-function currentUser(){try{return localStorage.getItem("wardMonitorUser")||""}catch(e){return ""}}
-function setUser(){var n=prompt("Your name (shown on entries you log):",currentUser());if(n===null)return;n=n.trim();try{localStorage.setItem("wardMonitorUser",n)}catch(e){}render()}
+// Every change is an op. The screen shows the server copy with unconfirmed ops replayed on top.
+// apply() is idempotent so an op the server already has does no harm.
+function apply(list,op){
+ var d=op.data||{};
+ if(op.type==="create"){if(!list.some(function(p){return p.id===d.id}))list.push(normalize([d])[0]);return}
+ var p=null;for(var i=0;i<list.length;i++)if(list[i].id===op.pid)p=list[i];
+ if(!p)return;
+ if(op.type==="temp"){if(!p.temp.some(function(x){return x[0]===d.ts&&x[1]===d.value}))p.temp.push([d.ts,d.value,d.by]);p.temp.sort(byTs)}
+ else if(op.type==="pcm"){if(!p.pcm.some(function(x){return x[0]===d.ts&&x[1]===d.mg}))p.pcm.push([d.ts,d.mg,d.by]);p.pcm.sort(byTs)}
+ else if(op.type==="sugar"){if(!p.sugar.some(function(x){return x[0]===d.ts&&x[1]===d.cp}))p.sugar.push([d.ts,d.cp,d.glucose,d.insulin,d.by]);p.sugar.sort(byTs)}
+ else if(op.type==="del"&&p[d.kind]){p[d.kind]=p[d.kind].filter(function(x){return x[0]!==d.ts})}
+ else if(op.type==="discharge"){p.discharged=true;p.dischargedAt=p.dischargedAt||d.at}
+}
+function currentList(){var l=JSON.parse(JSON.stringify(snapshot));outbox.forEach(function(op){apply(l,op)});return l}
+function unsent(){return outbox.filter(function(o){return !o.sent}).length}
+function isPending(pid,kind,ts){return outbox.some(function(o){return !o.sent&&o.pid===pid&&o.type===kind&&o.data.ts===ts})}
 
-function el(id){return document.getElementById(id)}
-function patient(){for(var i=0;i<patients.length;i++)if(patients[i].id===S.pid)return patients[i];return null}
-function fmt(ts){return new Date(ts).toLocaleString([],{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}
-function day(ts){var x=new Date(ts);return x.getFullYear()+"-"+(x.getMonth()+1)+"-"+x.getDate()}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function typeText(t){return t==="fever"?"Fever / PCM":t==="sugar"?"Sugar / Insulin":"Both"}
-function typeClass(t){return t==="fever"?"fever":t==="sugar"?"sugar":"both"}
-function active(){return patients.filter(function(p){return !p.discharged})}
-function dischargedList(){return patients.filter(function(p){return p.discharged})}
+function request(op){
+ var d=op.data,b="/api/patients/"+encodeURIComponent(op.pid);
+ switch(op.type){
+  case "create":return ["POST","/api/patients",{id:d.id,name:d.name,bed:d.bed,type:d.type}];
+  case "temp":return ["POST",b+"/temp",{ts:d.ts,value:d.value,enteredBy:d.by}];
+  case "pcm":return ["POST",b+"/pcm",{ts:d.ts,mg:d.mg,enteredBy:d.by}];
+  case "sugar":return ["POST",b+"/sugar",{ts:d.ts,checkpoint:d.cp,glucose:d.glucose,insulin:d.insulin,enteredBy:d.by}];
+  case "del":return ["DELETE",b+"/"+d.kind+"/"+d.ts,null];
+  case "discharge":return ["POST",b+"/discharge",{}];
+ }
+}
+function describe(op){
+ var p=null;currentList().forEach(function(x){if(x.id===op.pid)p=x});
+ var who=p?" for bed "+p.bed:"",d=op.data;
+ switch(op.type){
+  case "create":return "Adding "+d.name+" to bed "+d.bed;
+  case "temp":return "Temperature "+d.value+" °F"+who;
+  case "pcm":return "PCM "+d.mg+" mg"+who;
+  case "sugar":return d.cp+" sugar "+d.glucose+" mg/dL"+who;
+  case "del":return "Deleting a "+(d.kind==="pcm"?"PCM":d.kind==="temp"?"temperature":"sugar")+" entry"+who;
+  case "discharge":return "Discharge"+who;
+ }
+ return "A change";
+}
+function setSync(s,m){sync.state=s;sync.msg=m||""}
+function netMsg(e){return e&&e.message&&!/fetch|network|load failed/i.test(e.message)?e.message:"Can't reach the server"}
 
+function flush(){
+ if(sync.flushing)return Promise.resolve();
+ sync.flushing=true;
+ var queue=outbox.slice();
+ function next(i){
+  if(i>=queue.length)return Promise.resolve();
+  var op=queue[i];
+  if(op.sent||outbox.indexOf(op)<0)return next(i+1);
+  var r=request(op);
+  return fetch(apiBase()+r[1],{method:r[0],headers:headers(!!r[2]),body:r[2]?JSON.stringify(r[2]):undefined})
+   .then(function(res){
+    if(res.ok){op.sent=true;op.sentAt=Date.now();saveOutbox();return next(i+1)}
+    if(res.status===401||res.status===403){setSync("off","The server refused access ("+res.status+"). Check the access code in Settings.");return}
+    if(res.status>=500||res.status===408||res.status===429){setSync("off","Server error "+res.status+". Entries will be retried.");return}
+    rejected.push(describe(op)+" was rejected by the server (HTTP "+res.status+").");
+    outbox=outbox.filter(function(o){return o!==op});saveOutbox();
+    return next(i+1);
+   },function(e){setSync("off",netMsg(e))});
+ }
+ return next(0).then(function(){sync.flushing=false},function(){sync.flushing=false});
+}
+function refresh(){
+ if(sync.fetching)return Promise.resolve();
+ sync.fetching=true;var started=Date.now();
+ return fetch(apiBase()+"/api/patients",{headers:headers(false),cache:"no-store"})
+  .then(function(r){
+   if(r.status===401||r.status===403)throw new Error("The server refused access ("+r.status+"). Check the access code in Settings.");
+   if(!r.ok)throw new Error("Server error "+r.status);
+   return r.json();
+  })
+  .then(function(data){
+   if(!Array.isArray(data))throw new Error("The server sent patient data in an unexpected format");
+   snapshot=normalize(data);ls.set(K.snap,JSON.stringify(snapshot));
+   outbox=outbox.filter(function(o){return !(o.sent&&o.sentAt<=started)});saveOutbox();
+   sync.loaded=true;sync.last=Date.now();
+   if(sync.state!=="off"||!unsent())setSync("ok");
+  })
+  .catch(function(e){setSync("off",netMsg(e))})
+  .then(function(){sync.fetching=false;renderBg()});
+}
+function tick(){
+ if(sync.state==="off"&&unsent())setSync("busy");
+ return flush().then(function(){if(sync.state==="busy"&&!unsent())setSync("ok");return refresh()});
+}
+
+/* ---------- state + navigation ---------- */
+var S={screen:"home",pid:null,tab:"temp",newType:"fever",cp:null,pcm:0,q:"",err:"",clear:false,past:null,noRestore:null};
+var P=[];
+function cur(){for(var i=0;i<P.length;i++)if(P[i].id===S.pid)return P[i];return null}
+function route(){
+ var h=decodeURIComponent(location.hash.replace(/^#\/?/,""));
+ var prev=S.screen+"|"+S.pid;
+ if(h.indexOf("p/")===0){S.screen="patient";S.pid=h.slice(2)}
+ else if(h==="new"||h==="settings"||h==="discharged"){S.screen=h;S.pid=null}
+ else {S.screen="home";S.pid=null}
+ if(prev!==S.screen+"|"+S.pid){
+  S.err="";S.pcm=0;S.cp=null;S.past=null;S.clear=true;
+  if(S.screen==="patient"){P=currentList();var p=cur();S.tab=p&&!hasT(p)?"sugar":"temp"}
+  window.scrollTo(0,0);
+ }
+ render();
+}
+function go(h){if(location.hash==="#/"+h)route();else location.hash="/"+h}
+
+/* ---------- rendering ---------- */
+var root=document.getElementById("root"),bgPending=false;
+function screenKey(){return S.screen+"|"+S.pid+"|"+S.tab}
+function capture(){
+ var vals={},a=document.activeElement,f=null,sel=null;
+ root.querySelectorAll("input[id]").forEach(function(i){vals[i.id]=i.value});
+ if(a&&a.id&&root.contains(a)){f=a.id;try{if(typeof a.selectionStart==="number")sel=[a.selectionStart,a.selectionEnd]}catch(e){}}
+ return {key:screenKey(),vals:vals,focus:f,sel:sel};
+}
+function restore(k,skip){
+ if(!k||k.key!==screenKey())return;
+ Object.keys(k.vals).forEach(function(id){var i=document.getElementById(id);if(i&&i.type!=="password"&&skip.indexOf(id)<0)i.value=k.vals[id]});
+ if(k.focus){var f=document.getElementById(k.focus);if(f){f.focus({preventScroll:true});if(k.sel)try{f.setSelectionRange(k.sel[0],k.sel[1])}catch(e){}}}
+}
 function render(){
+ bgPending=false;
+ P=currentList();
+ var keep=S.clear?null:capture(),skip=S.noRestore||[];S.clear=false;S.noRestore=null;
+ var html;
  try{
-  if(S.screen==="home")home();
-  else if(S.screen==="new")newPatient();
-  else if(S.screen==="discharged")dischargedScreen();
-  else viewPatient();
+  html=S.screen==="patient"?patientScreen():S.screen==="new"?newScreen():S.screen==="settings"?settingsScreen():S.screen==="discharged"?dischargedScreen():homeScreen();
  }catch(e){
-  el("root").innerHTML='<div class="app"><div class="card"><h2>Ward Monitor</h2><div class="notice warn">An error occurred. Reload the page.</div><div class="tiny muted">'+esc(e.message)+'</div></div></div>';
+  if(window.console)console.error(e);
+  html=bar(true)+'<div class="note bad"><span>This screen could not be drawn: '+esc(e.message)+'</span><button class="btn quiet" data-act="home">Back to ward</button></div>';
  }
+ root.innerHTML=html;
+ restore(keep,skip);
+ drawCharts();
+}
+// Background updates wait while someone is typing, so the keyboard and their input are left alone.
+// They also wait for a press to finish, so a redraw never swallows a tap.
+var pressing=false;
+function renderBg(){
+ var a=document.activeElement;
+ if(pressing||(a&&root.contains(a)&&a.tagName==="INPUT")){bgPending=true;return}
+ render();
+}
+function released(){setTimeout(function(){pressing=false;if(bgPending)renderBg()},0)}
+document.addEventListener("pointerdown",function(){pressing=true},true);
+document.addEventListener("pointerup",released,true);
+document.addEventListener("pointercancel",released,true);
+root.addEventListener("focusout",function(){setTimeout(function(){if(bgPending&&!pressing)renderBg()},0)});
+
+function syncChip(){
+ var n=unsent(),cls="",txt;
+ if(sync.state==="busy"){cls="busy";txt=sync.loaded?"Syncing…":"Connecting…"}
+ else if(sync.state==="off"){cls="off";txt=n?n+" waiting to sync":"Offline, showing saved copy"}
+ else if(sync.state==="cached"){cls="busy";txt="Showing saved copy"}
+ else if(n){cls="busy";txt="Syncing "+n+"…"}
+ else txt="Synced "+(sync.last?ago(sync.last):"");
+ return '<button class="sync '+cls+'" data-act="retry" aria-live="polite" title="'+esc(sync.msg||"Tap to sync now")+'"><i></i>'+esc(txt)+'</button>';
+}
+function bar(back){
+ var h='<header class="bar">'+(back?'<button class="btn quiet" data-act="home">‹ Ward</button>':'<h1 class="brand">Ward Monitor</h1>')+'<span class="grow"></span>'+syncChip()+'<button class="icon-btn" data-act="settings" aria-label="Settings">'+GEAR+'</button></header>';
+ if(sync.state==="off"&&sync.msg)h+='<div class="note warn"><span>'+esc(sync.msg)+(unsent()?" "+unsent()+" change"+(unsent()>1?"s are":" is")+" saved on this device and will be sent when the connection returns.":"")+'</span><button class="btn quiet" data-act="retry">Try again</button></div>';
+ rejected.forEach(function(m,i){h+='<div class="note bad"><span>'+esc(m)+' It has been removed from this device. Re-enter it if it is still needed.</span><button class="btn quiet" data-act="dismiss" data-i="'+i+'">Dismiss</button></div>'});
+ return h;
+}
+function flagHtml(f){return '<span class="flag '+f[0]+'">'+esc(f[1])+'</span>'}
+function flags(p){
+ var f=[],now=Date.now();
+ if(p.discharged)return f;
+ if(hasT(p)){
+  var t=last(p.temp);
+  if(t&&now-t[0]<12*H&&t[1]>=FEVER)f.push([t[1]>=102?"bad":"warn","Fever "+t[1].toFixed(1)+" °F"]);
+  if(pcm24(p)>=PCM_MAX)f.push(["warn","PCM 24 h limit reached"]);
+ }
+ if(hasG(p)){
+  var g=last(p.sugar);
+  if(g&&now-g[0]<12*H){if(g[2]<70)f.push(["bad","Low sugar "+g[2]]);else if(g[2]>300)f.push(["bad","High sugar "+g[2]]);else if(g[2]>180)f.push(["warn","Sugar "+g[2]])}
+  var d=dueCp(p);if(d)f.push(["due",d+" due"]);
+ }
+ return f;
+}
+function level(f){return f.some(function(x){return x[0]==="bad"})?"bad":f.some(function(x){return x[0]==="warn"})?"warn":"ok"}
+
+function tile(p){
+ var f=flags(p),t=last(p.temp),g=last(p.sugar),r="";
+ if(!(hasT(p)&&t)&&!(hasG(p)&&g))r='<span>No readings yet</span>';
+ else{
+ if(hasT(p))r+='<span><b class="t-'+(t?tClass(t[1]):"ok")+'">'+(t?t[1].toFixed(1)+'<small> °F</small>':"—")+'</b>'+(t?esc(ago(t[0])):"No temp yet")+'</span>';
+ if(hasG(p))r+='<span><b class="g-'+(g?gClass(g[2]):"ok")+'">'+(g?g[2]+'<small> mg/dL</small>':"—")+'</b>'+(g?esc(g[1])+", "+esc(ago(g[0])):"No sugar yet")+'</span>';
+ }
+ var pend=outbox.some(function(o){return !o.sent&&o.type==="create"&&o.data.id===p.id});
+ return '<button class="tile s-'+(p.discharged?"none":level(f))+'" data-act="open" data-id="'+esc(p.id)+'">'
+  +'<span class="tile-top"><span class="bedno">'+esc(p.bed)+'</span><span class="kind">'+typeShort(p.type)+(pend?'<br><span class="pending">Waiting to sync</span>':"")+'</span></span>'
+  +'<span class="who">'+esc(p.name)+'</span><span class="reads">'+r+'</span>'
+  +(f.length?'<span class="flags">'+f.map(flagHtml).join("")+'</span>':"")+'</button>';
 }
 
-function top(title,sub,button){
- return '<div class="top"><div class="brand">'+esc(title)+'</div><div class="tiny muted" style="margin-bottom:8px">'+esc(sub)+'</div><div class="actionbar">'+button+'</div></div>';
+function homeScreen(){
+ var act=P.filter(function(p){return !p.discharged}).sort(bedCmp),dc=P.length-act.length;
+ var q=S.q.trim().toLowerCase();
+ var list=act.filter(function(p){return !q||p.name.toLowerCase().indexOf(q)>=0||p.bed.toLowerCase().indexOf(q)>=0});
+ var h=bar(false);
+ if(!user())h+='<div class="note"><span>Add your name so the entries you log show who recorded them.</span><button class="btn quiet" data-act="settings">Add name</button></div>';
+ if(!P.length&&!sync.loaded){
+  h+=sync.state==="off"
+   ?'<div class="empty">Patients could not be loaded: '+esc(sync.msg)+'.<br>Check the connection, then try again.<br><button class="btn" data-act="retry">Try again</button></div>'
+   :'<div class="empty">Loading patients…</div>';
+  return h;
+ }
+ h+='<div class="tools"><input id="q" type="search" placeholder="Find by name or bed" aria-label="Find a patient by name or bed" value="'+esc(S.q)+'" autocomplete="off"><button class="btn" data-act="new">Add patient</button></div>';
+ h+='<div class="sechead"><h2>On the ward</h2><span>'+act.length+' patient'+(act.length===1?"":"s")+'</span></div>';
+ if(!act.length)h+='<div class="empty">No patients on the ward yet. Add an admission to start charting.<br><button class="btn" data-act="new">Add patient</button></div>';
+ else if(!list.length)h+='<div class="empty">No patient matches “'+esc(S.q)+'”.</div>';
+ else h+='<div class="board">'+list.map(tile).join("")+'</div>';
+ if(dc)h+='<div class="foot"><button class="btn quiet" data-act="discharged">Discharged patients ('+dc+')</button></div>';
+ return h;
 }
-
-function patientCard(p){
- var temp=p.temp.length?p.temp[p.temp.length-1][1].toFixed(1)+" °F":"—",glu=p.sugar.length?p.sugar[p.sugar.length-1][2]+" mg/dL":"—";
- return '<div class="card patient" onclick="openP(\''+p.id+'\')"><div><div class="name">'+esc(p.name)+'</div><div class="bed">Bed '+esc(p.bed)+' · '+(p.type==="fever"?"Temp "+temp:p.type==="sugar"?"Glucose "+glu:"Temp "+temp+" · Glucose "+glu)+'</div></div><span class="badge '+typeClass(p.type)+'">'+typeText(p.type)+'</span></div>';
-}
-
-function home(){
- var list=active();
- var out=top("Ward Monitor","Shared bedside monitoring",'<button class="pill" onclick="loadFromApi()">↻ Sync</button><button class="btn" onclick="newP()">+ New Patient</button>');
- if(SYNC_STATE==="syncing")out+='<div class="notice" style="margin-bottom:12px">Syncing with cloud…</div>';
- if(SYNC_STATE==="error")out+='<div class="notice warn" style="margin-bottom:12px">Could not reach cloud. Showing last synced copy — new entries are saved on this device until sync succeeds.</div>';
- if(lastSnapshot)out+='<div class="notice warn row" style="margin-bottom:12px"><span>Last action: '+esc(lastAction||"edit")+'</span><button class="pill" onclick="undo()">Undo</button></div>';
- out+='<div class="card"><div class="row"><h2>Active Patients</h2><span class="tiny muted">'+list.length+' active</span></div>';
- if(!list.length)out+='<div class="empty">No active patients yet.</div>';
- list.forEach(function(p){out+=patientCard(p)});
- out+='</div>';
- var dc=dischargedList();
- if(dc.length)out+='<div class="card"><div class="row"><h3>Discharged</h3><span class="tiny muted">'+dc.length+' record'+(dc.length>1?"s":"")+'</span></div><button class="pill" onclick="showDischarged()">View discharge history</button></div>';
- el("root").innerHTML='<div class="app">'+out+'</div>';
-}
-
 function dischargedScreen(){
- var out=top("Discharged","Historical records, read-only",'<button class="btn light" onclick="home()">Home</button>');
- out+='<div class="card"><h2>Discharged patients</h2>';
- var dc=dischargedList();
- if(!dc.length)out+='<div class="empty">No discharged patients.</div>';
- dc.forEach(function(p){out+=patientCard(p)});
- out+='</div>';
- el("root").innerHTML='<div class="app">'+out+'</div>';
+ var list=P.filter(function(p){return p.discharged}).sort(function(a,b){return (b.dischargedAt||0)-(a.dischargedAt||0)});
+ var h=bar(true)+'<div class="sechead"><h2>Discharged patients</h2><span>Read-only records</span></div>';
+ h+=list.length?'<div class="board">'+list.map(tile).join("")+'</div>':'<div class="empty">No discharged patients.</div>';
+ return h;
+}
+function newScreen(){
+ var h=bar(true)+'<form class="section" data-form="create" novalidate style="max-width:520px"><h2>Add patient</h2>';
+ if(S.err)h+='<p class="err" role="alert">'+esc(S.err)+'</p>';
+ h+='<div class="field"><span class="lbl" id="mt">Monitoring</span><div class="chips" role="group" aria-labelledby="mt">';
+ [["fever","Fever and PCM"],["sugar","Sugar and insulin"],["both","Both"]].forEach(function(a){h+='<button type="button" class="chip" data-act="type" data-v="'+a[0]+'" aria-pressed="'+(S.newType===a[0])+'">'+a[1]+'</button>'});
+ h+='</div></div><div class="field"><label for="n-name">Patient name</label><input id="n-name" type="text" maxlength="80" autocomplete="off"></div>';
+ h+='<div class="field"><label for="n-bed">Bed</label><input id="n-bed" type="text" maxlength="20" placeholder="B-14" autocomplete="off"></div>';
+ h+='<button class="btn wide" type="submit">Add patient</button></form>';
+ return h;
+}
+function settingsScreen(){
+ var tok=ls.get(K.token,""),n=unsent();
+ var h=bar(true)+'<form class="section" data-form="settings" novalidate style="max-width:560px"><h2>Settings</h2>';
+ if(S.err)h+='<p class="err" role="alert">'+esc(S.err)+'</p>';
+ h+='<div class="field"><label for="s-user">Your name <span class="hint">shown on entries logged from this device</span></label><input id="s-user" type="text" maxlength="40" value="'+esc(user())+'" autocomplete="name"></div>';
+ h+='<div class="field"><label for="s-api">Server address</label><input id="s-api" type="url" value="'+esc(apiBase())+'" autocomplete="off"></div>';
+ h+='<div class="field"><label for="s-token">Access code <span class="hint">'+(tok?"saved, type a new one to replace it":"only if the server asks for one")+'</span></label><input id="s-token" type="password" autocomplete="off"></div>';
+ h+='<button class="btn wide" type="submit">Save settings</button>'+(tok?'<p class="ref" style="margin:10px 0 0"><button type="button" class="btn quiet" data-act="cleartoken">Remove access code</button></p>':"")+'</form>';
+ h+='<section class="section" style="max-width:560px"><h2>This device</h2><p class="ref">A copy of the ward list is kept on this device so it works without a connection. '+(n?n+" change"+(n>1?"s are":" is")+" still waiting to be sent.":"Everything has been sent to the server.")+'</p><button class="btn danger" data-act="wipe">Remove ward data from this device</button></section>';
+ return h;
 }
 
-function newPatient(){
- var out=top("New Patient","Create admission monitoring record",'<button class="btn light" onclick="home()">Cancel</button>');
- out+='<div class="card"><h2>Monitoring type</h2><div class="pills">';
- [["fever","Fever / PCM"],["sugar","Sugar / Insulin"],["both","Both"]].forEach(function(a){out+='<button class="pill '+(S.newType===a[0]?"on":"")+'" onclick="setType(\''+a[0]+'\')">'+a[1]+'</button>'});
- out+='</div><div class="field"><label>Patient name</label><input id="nm" placeholder="Patient name"></div><div class="field"><label>Bed / Room</label><input id="bd" placeholder="e.g. B-14"></div><button class="btn full" onclick="createP()">Create Patient</button></div>';
- el("root").innerHTML='<div class="app">'+out+'</div>';
+function vitals(p){
+ var v=[],now=Date.now();
+ function cell(k,val,t,c){return '<div class="vital '+(c||"")+'"><div class="k">'+k+'</div><div class="v">'+val+'</div><div class="t">'+esc(t)+'</div></div>'}
+ if(hasT(p)){
+  var t=last(p.temp);v.push(cell("Temperature",t?'<span class="t-'+tClass(t[1])+'">'+t[1].toFixed(1)+'</span><small> °F</small>':"—",t?ago(t[0]):"No reading yet"));
+  var tot=pcm24(p),ld=last(p.pcm.filter(function(x){return x[0]<=now}));
+  v.push(cell("PCM, last 24 h",tot+'<small> of '+PCM_MAX+' mg</small>',ld?"Last "+ld[1]+" mg "+ago(ld[0]):"No doses recorded",tot>=PCM_MAX?"warn":""));
+ }
+ if(hasG(p)){
+  var g=last(p.sugar);v.push(cell("Glucose",g?'<span class="g-'+gClass(g[2])+'">'+g[2]+'</span><small> mg/dL</small>':"—",g?g[1]+", "+ago(g[0]):"No reading yet"));
+  var k=careKey(now),ins=p.sugar.reduce(function(s,x){return careKey(x[0])===k?s+x[3]:s},0);
+  v.push(cell("Insulin today",fmtU(ins)+'<small> U</small>',p.discharged?"":"Next check: "+suggestCp(p)));
+ }
+ return '<div class="vitals">'+v.join("")+'</div>';
 }
-
-function openP(id){S.pid=id;S.screen="patient";var p=patient();S.tab=(p&&p.type==="sugar")?"sugar":"fever";render()}
-function home_(){}
-function goHome(){S.screen="home";S.pid=null;render()}
-function newP(){S.screen="new";render()}
-function showDischarged(){var pin=prompt("Enter PIN to view discharge history:");if(pin===null)return;if(pin!=="0000"){alert("Incorrect PIN.");return}S.screen="discharged";render()}
-function setType(t){S.newType=t;render()}
-function tab(t){S.tab=t;render()}
-
-function viewPatient(){
- var p=patient();if(!p){goHome();return}
- var out=top(p.name,"Bed "+p.bed+" · "+typeText(p.type)+(p.discharged?" · Discharged":""),'<button class="btn light" onclick="goHome()">Patients</button>');
- if(p.discharged)out+='<div class="notice warn">This patient is discharged. Records are read-only.</div>';
- if(lastSnapshot)out+='<div class="notice warn row" style="margin-bottom:12px"><span>Last action: '+esc(lastAction||"edit")+'</span><button class="pill" onclick="undo()">Undo</button></div>';
- out+='<div class="tabs"><button class="pill '+(S.tab==="summary"?"on":"")+'" onclick="tab(\'summary\')">Summary</button>';
- if(p.type==="fever"||p.type==="both")out+='<button class="pill '+(S.tab==="fever"?"on":"")+'" onclick="tab(\'fever\')">Temp / PCM</button>';
- if(p.type==="sugar"||p.type==="both")out+='<button class="pill '+(S.tab==="sugar"?"on":"")+'" onclick="tab(\'sugar\')">Sugar Review</button>';
- out+='</div>';
- if(S.tab==="summary")out+=summary(p);
- else if(S.tab==="fever")out+=fever(p);
- else out+=sugar(p);
- if(!p.discharged)out+='<div class="card"><button class="btn danger full" onclick="dischargeP()">Discharge patient</button></div>';
- el("root").innerHTML='<div class="app">'+out+'</div>';
- if(S.tab==="fever")setTimeout(draw,10);
+function patientScreen(){
+ var p=cur();
+ if(!p)return bar(true)+'<div class="empty">'+(sync.loaded||snapshot.length?"This patient is not on the ward list. They may have been removed on another device.":"Loading patient…")+'</div>';
+ var h=bar(true),f=flags(p);
+ h+='<div class="ptop"><span class="plate">'+esc(p.bed)+'</span><div><h1>'+esc(p.name)+'</h1><div class="sub">'+typeLong(p.type)+(p.discharged?'<span class="tag-dc">Discharged'+(p.dischargedAt?" "+esc(fmt(p.dischargedAt)):"")+'</span>':"")+'</div></div></div>';
+ h+=vitals(p);
+ if(f.length)h+='<div class="flags lg">'+f.map(flagHtml).join("")+'</div>';
+ if(p.type==="both"){
+  h+='<div class="tabs" role="tablist">';
+  [["temp","Temperature and PCM"],["sugar","Sugar and insulin"]].forEach(function(t){h+='<button role="tab" data-act="tab" data-v="'+t[0]+'" aria-selected="'+(S.tab===t[0])+'">'+t[1]+'</button>'});
+  h+='</div>';
+ }
+ var tab=p.type==="fever"?"temp":p.type==="sugar"?"sugar":S.tab;
+ h+=tab==="temp"?tempTab(p):sugarTab(p);
+ if(!p.discharged)h+='<div class="dc-row"><button class="btn danger" data-act="discharge">Discharge patient</button></div>';
+ return h;
 }
+function timeField(value,hint){return '<div class="field"><label for="f-time">Time <span class="hint">'+esc(hint||"leave blank for now")+'</span></label><input id="f-time" type="datetime-local" max="'+nowLocal()+'"'+(value?' value="'+value+'"':"")+'></div>'}
+function errHtml(){return S.err?'<p class="err" role="alert">'+esc(S.err)+'</p>':""}
 
-function dischargeP(){
- var p=patient();if(!p)return;
- if(!confirm("Discharge "+p.name+"? Historical data will remain viewable."))return;
- snapshot("Discharge "+p.name);
- p.discharged=true;p.dischargedAt=Date.now();save();goHome();
- apiPost("/api/patients/"+p.id+"/discharge",{});
-}
-
-function summary(p){
- var temp=p.temp.length?p.temp[p.temp.length-1][1].toFixed(1)+" °F":"—";
- var glu=p.sugar.length?p.sugar[p.sugar.length-1][2]+" mg/dL":"—";
- var pcm=pcm24(p);
- var out='<div class="card"><h2>Current overview</h2><div class="grid3"><div class="metric"><b>'+temp+'</b><span>Latest temperature</span></div><div class="metric"><b>'+pcm+' mg</b><span>PCM / rolling 24h</span></div><div class="metric"><b>'+glu+'</b><span>Latest glucose</span></div></div></div>';
- if(p.type==="fever"||p.type==="both")out+='<div class="card"><div class="row"><h3>Fever / PCM</h3><button class="pill" onclick="tab(\'fever\')">Open</button></div><div class="notice">Full-admission temperature graph and timestamp-based rolling 24-hour PCM total.</div></div>';
- if(p.type==="sugar"||p.type==="both")out+='<div class="card"><div class="row"><h3>Sugar / Insulin</h3><button class="pill" onclick="tab(\'sugar\')">Open</button></div><div class="notice">Next checkpoint: <b>'+nextCP(p)+'</b>. Afternoon = BL + Noon PPBS. Evening = BD + Dinner PPBS.</div></div>';
- return out;
-}
-
-function nearestTemp(p,ts){
- if(!p.temp.length)return null;
- var best=null,bd=Infinity;
- p.temp.forEach(function(x){var d=Math.abs(x[0]-ts);if(d<bd){bd=d;best=x}});
- return bd<=7200000?best:null; // within 2h
-}
-function pcm24(p){
- var cutoff=Date.now()-86400000,total=0;
- p.pcm.forEach(function(x){if(x[0]>=cutoff)total+=x[1]});
- return total;
-}
-
-function fever(p){
- var out='';
+function tempTab(p){
+ var h="",now=Date.now();
  if(!p.discharged){
-  out+='<div class="card"><h3>Add entry</h3><div class="field"><label>Date & time (empty = now)</label><input id="dt" type="datetime-local" value="'+nowLocal()+'" data-init="'+nowLocal()+'"></div><div class="field"><label>Temperature (°F) · optional</label><input id="tv" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 101.2"></div><label class="tiny muted">PCM dose · optional</label><div class="pills" id="pc" style="margin:6px 0 12px">';
-  [500,650,900,1000].forEach(function(d){out+='<button class="pill'+(S.pcmSel===d?' on':'')+'" onclick="pickPcm('+d+')">'+d+' mg</button>'});
-  out+='</div><button class="btn" style="width:100%" onclick="saveEntry()">Save entry</button></div>';
+  var tot=pcm24(p),ld=last(p.pcm.filter(function(x){return x[0]<=now}));
+  h+='<div class="cols"><form class="section" data-form="temp" novalidate><h2>Record temperature or PCM</h2>'+errHtml();
+  h+='<div class="field big"><label for="f-temp">Temperature <span class="hint">°F</span></label><input id="f-temp" type="number" step="0.1" min="90" max="110" inputmode="decimal"></div>';
+  h+='<div class="field"><span class="lbl" id="pcm-l">PCM dose given</span><div class="chips" role="group" aria-labelledby="pcm-l">';
+  PCM_DOSES.forEach(function(d){h+='<button type="button" class="chip" data-act="pcm" data-v="'+d+'" aria-pressed="'+(S.pcm===d)+'">'+d+' mg</button>'});
+  h+='</div></div><p class="ref">PCM in the last 24 h: <b>'+tot+' of '+PCM_MAX+' mg</b>.'+(ld?" Last dose "+ago(ld[0])+".":"")+'</p>';
+  h+=timeField()+'<button class="btn wide" type="submit">Save entry</button></form>';
  }
- out+='<div class="card"><div class="row"><h3 style="margin:0">PCM · rolling 24h</h3><span class="badge">'+pcm24(p)+' / 4000 mg</span></div></div>';
- var g={};
- function gk(ts){var k=Math.floor(ts/60000);return g[k]=g[k]||{ts:ts,t:[],p:[]}}
- p.temp.forEach(function(x){gk(x[0]).t.push(x)});
- p.pcm.forEach(function(x){gk(x[0]).p.push(x)});
- var rows=Object.keys(g).map(function(k){return g[k]}).sort(function(a,b){return b.ts-a.ts});
- function part(txt,kind,ts){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 0"><b>'+txt+'</b>'+(p.discharged?'':'<button class="pill" style="padding:2px 9px" onclick="delEntry(\''+kind+'\','+ts+')">×</button>')+'</div>'}
- out+='<div class="card"><h3>Temperature & PCM log</h3><div class="timeline">';
- if(!rows.length)out+='<div class="empty">No entries yet.</div>';
- rows.forEach(function(r){
-  out+='<div class="event"><div style="flex:1">';
-  r.t.forEach(function(x){out+=part(x[1].toFixed(1)+' °F','temp',x[0])});
-  r.p.forEach(function(x){out+=part('PCM '+x[1]+' mg','pcm',x[0])});
-  out+='</div><time>'+fmt(r.ts)+'</time></div>';
+ h+='<section class="section"><h2>Temperature chart</h2>';
+ if(p.temp.length){
+  var t=last(p.temp);
+  h+='<div class="chart"><canvas data-chart="temp" role="img" aria-label="Temperature chart with '+p.temp.length+' readings. Latest '+t[1].toFixed(1)+' °F, '+esc(ago(t[0]))+'."></canvas></div>';
+  h+='<div class="legend"><span><i class="sw" style="background:var(--red-bg)"></i>Fever range, 100.4 °F and above</span><span><i class="dot" style="background:var(--red)"></i>Fever reading</span><span><i class="tri"></i>PCM dose, mg</span></div>';
+ } else h+='<p class="empty-s">No temperatures yet. The chart starts with the first reading.</p>';
+ h+='</section>'+(p.discharged?"":"</div>");
+ var items=p.temp.map(function(e){return ["temp",e,e[1].toFixed(1)+" °F",e[2]]}).concat(p.pcm.map(function(e){return ["pcm",e,"PCM "+e[1]+" mg",e[2]]})).sort(function(a,b){return b[1][0]-a[1][0]});
+ h+='<section class="section"><h2>Temperature and PCM log</h2>'+logList(p,items)+'</section>';
+ return h;
+}
+function sugarTab(p){
+ var h="";
+ if(!p.discharged){
+  var past=S.past,today=careKey(Date.now()),day=past?past.day:today;
+  var sug=suggestCp(p),sel=past?(S.cp||nextMissing(p,day,-1)||"FBS"):(S.cp||sug),done=doneOn(p,day);
+  h+='<div class="cols"><form class="section" data-form="sugar" novalidate><div class="formhead"><h2>'+(past?"Record past sugar check":"Record sugar check")+'</h2><button type="button" class="linkbtn" data-act="past" data-v="'+(past?"off":"on")+'">'+(past?"Back to now":"Enter past readings")+'</button></div>'+errHtml();
+  if(past)h+='<div class="field"><label for="f-day">Day</label><input id="f-day" type="date" value="'+day+'" min="'+addDays(today,-13)+'" max="'+today+'"></div>';
+  h+='<div class="field"><span class="lbl" id="cp-l">Checkpoint</span><div class="chips" role="group" aria-labelledby="cp-l">';
+  CPS.forEach(function(c){var due=!past&&c===sug;h+='<button type="button" class="chip'+(due?" due":"")+'" data-act="cp" data-v="'+esc(c)+'" aria-pressed="'+(sel===c)+'"'+(due?' title="Due now"':"")+'>'+esc(c)+(done[c]?' <span class="ck" aria-label="recorded">✓</span>':"")+'</button>'});
+  h+='</div></div>';
+  var have=done[sel],pk=addDays(day,-1),prev=doneOn(p,pk)[sel];
+  h+='<p class="ref">'+(have?esc(sel)+" "+dayPhrase(day)+" is already recorded: <b>"+have[2]+" mg/dL, "+fmtU(have[3])+" U</b>. ":"")+(prev?esc(sel)+" "+dayPhrase(pk)+": <b>"+prev[2]+" mg/dL, "+fmtU(prev[3])+" U</b>.":"No "+esc(sel)+" recorded "+dayPhrase(pk)+".")+'</p>';
+  h+='<div class="grid2"><div class="field big"><label for="f-glu">Glucose <span class="hint">mg/dL</span></label><input id="f-glu" type="number" step="1" min="20" max="800" inputmode="numeric"></div>';
+  h+='<div class="field big"><label for="f-ins">Insulin <span class="hint">units, 0 if none</span></label><input id="f-ins" type="number" step="0.5" min="0" max="100" inputmode="decimal"></div></div>';
+  h+=(past?timeField(toLocalInput(cpTs(day,sel)),"usual time for "+sel+", change if needed"):timeField())+'<button class="btn wide" type="submit">Save '+esc(sel)+(past?" for "+esc(shortDay(day)):"")+'</button></form>';
+ }
+ h+='<section class="section"><h2>Glucose chart</h2>';
+ if(p.sugar.length){
+  var g=last(p.sugar);
+  h+='<div class="chart"><canvas data-chart="sugar" role="img" aria-label="Glucose chart with '+p.sugar.length+' readings. Latest '+g[2]+' mg/dL, '+esc(ago(g[0]))+'."></canvas></div>';
+  h+='<div class="legend"><span><i class="sw" style="background:var(--green-bg)"></i>Target 140 to 180 mg/dL</span><span><i class="sw" style="background:var(--red-bg)"></i>Below 70 mg/dL</span></div>';
+ } else h+='<p class="empty-s">No sugar checks yet. The chart starts with the first reading.</p>';
+ h+='</section>'+(p.discharged?"":"</div>");
+ h+='<section class="section"><h2>Insulin flowsheet</h2>'+flowsheet(p)+'</section>';
+ var items=p.sugar.slice().reverse().map(function(e){return ["sugar",e,e[1]+": "+e[2]+"\u00a0mg/dL, "+fmtU(e[3])+"\u00a0U",e[4]]});
+ h+='<section class="section"><h2>Sugar log</h2>'+logList(p,items)+'</section>';
+ return h;
+}
+function logList(p,items){
+ if(!items.length)return '<p class="empty-s">No entries yet.</p>';
+ return '<ul class="log">'+items.map(function(it){
+  var e=it[1],when=fmt(e[0]),pend=isPending(p.id,it[0],e[0]);
+  return '<li><time datetime="'+new Date(e[0]).toISOString()+'">'+esc(when)+'</time><span class="what">'+esc(it[2])
+   +(it[3]?'<span class="by">'+esc(it[3])+'</span>':"")+(pend?'<span class="pending">Waiting to sync</span>':"")+'</span>'
+   +(p.discharged?"":'<button class="del" data-act="del" data-kind="'+it[0]+'" data-ts="'+e[0]+'" aria-label="Delete '+esc(it[2])+' at '+esc(when)+'">×</button>')+'</li>';
+ }).join("")+'</ul>';
+}
+function flowsheet(p){
+ var days={};
+ p.sugar.forEach(function(x){var k=careKey(x[0]);(days[k]=days[k]||{all:[]}).all.push(x);(days[k][x[1]]=days[k][x[1]]||[]).push(x)});
+ if(!p.discharged){var tk=careKey(Date.now());for(var b=0;b<3;b++){var bk=addDays(tk,-b);days[bk]=days[bk]||{all:[]}}}
+ var keys=Object.keys(days).sort().reverse().slice(0,7);
+ if(!keys.length)return '<p class="empty-s">No entries yet.</p>';
+ var h='<div class="sheetwrap"><table class="flow"><thead><tr><th scope="col">Day</th>';
+ CPS.forEach(function(c){h+='<th scope="col">'+esc(c)+'</th>'});
+ h+='<th scope="col">Insulin total</th></tr></thead><tbody>';
+ keys.forEach(function(k){
+  var d=days[k],tot=d.all.reduce(function(s,x){return s+x[3]},0);
+  h+='<tr><th scope="row">'+esc(careLabel(k))+'</th>';
+  CPS.forEach(function(c){
+   var es=d[c];
+   if(!es){h+=!p.discharged&&cpTs(k,c)<=Date.now()?'<td><button class="fill" data-act="fill" data-day="'+k+'" data-cp="'+esc(c)+'" aria-label="Add '+esc(c)+' for '+esc(careLabel(k))+'">+</button></td>':'<td><span>—</span></td>';return}
+   var e=es[es.length-1],u=es.reduce(function(s,x){return s+x[3]},0);
+   h+='<td><b class="g-'+gClass(e[2])+'">'+e[2]+'</b><span>'+fmtU(u)+' U'+(es.length>1?" ("+es.length+" checks)":"")+'</span></td>';
+  });
+  h+='<td class="tot">'+fmtU(tot)+' U</td></tr>';
  });
- out+='</div></div>';
- out+='<div class="card"><div class="row"><h2>Temperature history</h2><span class="tiny muted">Entire admission</span></div><div class="graph"><canvas id="cv" width="700" height="300"></canvas><div class="legend"><span><i class="line"></i>Temperature</span><span><i class="dot"></i>Normal reference 97.0–99.5 °F</span><span><i style="display:inline-block;width:22px;height:10px;background:rgba(96,165,250,0.35);vertical-align:middle;border-radius:2px"></i>Last 24h</span><span><i style="display:inline-block;width:22px;height:10px;background:rgba(239,68,68,0.4);vertical-align:middle;border-radius:2px"></i>Fever spike (≥100.4°F)</span></div></div></div>';
- return out;
+ return h+'</tbody></table></div><p class="ref" style="margin:8px 0 0">Each day runs from 4 AM, so the 3 AM check counts with the night before.'+(p.discharged?"":" Tap + to enter a missed check.")+'</p>';
 }
 
-function draw(){
- var p=patient(),c=el("cv");if(!p||!c)return;
- var cs=getComputedStyle(document.documentElement);
- var fg=cs.getPropertyValue("--fg").trim()||"#111827";
- var muted=cs.getPropertyValue("--muted").trim()||"#6b7280";
- var border=cs.getPropertyValue("--border").trim()||"#e5e7eb";
- var accent=cs.getPropertyValue("--accent").trim()||"#2563eb";
- var w=700,h=300,dpr=window.devicePixelRatio||1;
- c.width=w*dpr;c.height=h*dpr;c.style.width="100%";c.style.height="240px";
- var ctx=c.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);
- var L=48,R=12,T=15,B=32,W=w-L-R,H=h-T-B;
- var d=p.temp;
- var vals=d.map(function(x){return x[1]});
- var min=Math.floor(Math.min(96,vals.length?Math.min.apply(null,vals):96))-1;
- var max=Math.ceil(Math.max(104,vals.length?Math.max.apply(null,vals):104))+1;
- var minT=d.length?d[0][0]:0,maxT=d.length?d[d.length-1][0]:1;
- function yy(v){return T+(max-v)/(max-min)*H}
- function xx(t){return maxT>minT?L+(t-minT)/(maxT-minT)*W:L+W/2}
- ctx.clearRect(0,0,w,h);
- var FEVER=100.4,now=Date.now(),cutoff=now-86400000;
- if(d.length&&maxT>minT){
-  var bx1=xx(Math.max(cutoff,minT)),bx2=xx(Math.min(now,maxT));
-  if(bx2>bx1){ctx.fillStyle="rgba(96,165,250,0.12)";ctx.fillRect(bx1,T,bx2-bx1,H);ctx.fillStyle=muted;ctx.font="10px Arial";ctx.fillText("last 24h",bx1+4,T+11)}
-  d.forEach(function(x){if(x[0]>=cutoff&&x[1]>=FEVER){var cx=xx(x[0]);ctx.fillStyle="rgba(239,68,68,0.22)";ctx.fillRect(cx-7,T,14,H)}});
+/* ---------- charts ---------- */
+function drawCharts(){
+ var p=cur();if(!p)return;
+ root.querySelectorAll("canvas[data-chart]").forEach(function(cv){
+  if(cv.dataset.chart==="temp"){
+   var tv=p.temp.map(function(x){return x[1]});
+   drawChart(cv,{points:p.temp.map(function(x){return [x[0],x[1]]}),markers:p.pcm,
+    min:Math.min(96,Math.floor(Math.min.apply(null,tv))),max:Math.max(104,Math.ceil(Math.max.apply(null,tv))),major:1,minor:0.2,
+    bands:[[FEVER,999,"--red-bg"]],fmtY:function(v){return v+"°"},fmtV:function(v){return v.toFixed(1)},
+    color:function(v){return v>=FEVER?"--red":"--ink"}});
+  }else{
+   var gv=p.sugar.map(function(x){return x[2]});
+   drawChart(cv,{points:p.sugar.map(function(x){return [x[0],x[2]]}),
+    min:Math.min(40,Math.floor(Math.min.apply(null,gv)/20)*20),max:Math.max(320,Math.ceil(Math.max.apply(null,gv)/40)*40),major:40,minor:20,
+    bands:[[140,180,"--green-bg"],[-999,70,"--red-bg"]],fmtY:function(v){return String(v)},fmtV:function(v){return String(v)},
+    color:function(v){return v<70||v>300?"--red":v>180?"--amber":"--green"}});
+  }
+ });
+}
+function drawChart(cv,o){
+ var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;
+ var dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+ var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
+ var cs=getComputedStyle(document.documentElement);function col(n){return cs.getPropertyValue(n).trim()}
+ var font=cs.getPropertyValue("--font");
+ var mk=o.markers&&o.markers.length?o.markers:null;
+ var L=42,R=16,T=12,B=mk?50:28,W=w-L-R,HH=h-T-B,now=Date.now(),pts=o.points;
+ var t0=pts[0][0],t1=Math.max(pts[pts.length-1][0],now);
+ if(mk)t0=Math.min(t0,mk[0][0]);
+ if(t1-t0<12*H)t0=t1-12*H;
+ var padT=(t1-t0)*0.04;t0-=padT;t1+=padT*0.5;
+ function X(t){return L+(t-t0)/(t1-t0)*W}
+ function Y(v){return T+(o.max-Math.max(o.min,Math.min(o.max,v)))/(o.max-o.min)*HH}
+ // bands
+ o.bands.forEach(function(b){var y1=Y(Math.min(b[1],o.max)),y2=Y(Math.max(b[0],o.min));if(y2>y1){c.fillStyle=col(b[2]);c.fillRect(L,y1,W,y2-y1)}});
+ // horizontal chart-paper rules
+ c.lineWidth=1;c.font="12px "+font;c.textAlign="right";c.textBaseline="middle";
+ var majors=(o.max-o.min)/o.major,every=HH/majors<18?2:1,idx=0;
+ for(var v=o.min;v<=o.max+1e-9;v=Math.round((v+o.minor)*1000)/1000){
+  var y=Math.round(Y(v))+0.5,isMajor=Math.abs(v/o.major-Math.round(v/o.major))<1e-6;
+  c.strokeStyle=col(isMajor?"--grid2":"--grid");c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();
+  if(isMajor){if(idx%every===0){c.fillStyle=col("--ink2");c.fillText(o.fmtY(v),L-6,y)}idx++}
  }
- ctx.font="12px Arial";ctx.fillStyle=muted;
- var ticks=[];for(var ti=0;ti<=4;ti++){ticks.push(Math.round((min+(max-min)*ti/4)*10)/10)}
- ticks.forEach(function(v){var y=yy(v);ctx.strokeStyle=border;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke();ctx.fillStyle=muted;ctx.fillText(v+"°",4,y+4)});
- [97,99.5].forEach(function(v){var y=yy(v);ctx.strokeStyle=muted;ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(w-R,y);ctx.stroke()});ctx.setLineDash([]);
- if(!d.length)return;
- ctx.strokeStyle=accent;ctx.lineWidth=3;ctx.beginPath();
- d.forEach(function(x,i){var q=xx(x[0]),r=yy(x[1]);if(i===0)ctx.moveTo(q,r);else ctx.lineTo(q,r)});ctx.stroke();
- ctx.font="11px Arial";
- d.forEach(function(x){var q=xx(x[0]),r=yy(x[1]),isFever=x[1]>=FEVER;ctx.fillStyle=isFever?"#dc2626":accent;ctx.beginPath();ctx.arc(q,r,4,0,Math.PI*2);ctx.fill();ctx.fillStyle=fg;ctx.fillText(x[1].toFixed(1),q-10,r-9)});
+ // vertical time rules
+ var span=t1-t0,stepH=span<=2*DAY?6:span<=5*DAY?12:24,pxStep=W*stepH*H/span;
+ var dayEvery=Math.max(1,Math.ceil(52/(W*DAY/span)));
+ var d=new Date(t0);d.setMinutes(0,0,0);d.setHours(Math.ceil(d.getHours()/stepH)*stepH);
+ c.textAlign="center";c.textBaseline="top";var dayIdx=0;
+ for(var guard=0;d.getTime()<=t1&&guard<500;guard++,d.setHours(d.getHours()+stepH)){
+  var tt=d.getTime();if(tt<t0)continue;
+  var x=Math.round(X(tt))+0.5,mid=d.getHours()===0;
+  c.strokeStyle=col(mid?"--grid2":"--grid");c.beginPath();c.moveTo(x,T);c.lineTo(x,T+HH);c.stroke();
+  c.fillStyle=col("--ink2");
+  if(mid){if(dayIdx%dayEvery===0)c.fillText(d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}),x,T+HH+6);dayIdx++}
+  else if(pxStep>=46)c.fillText(pad(d.getHours())+":00",x,T+HH+6);
+ }
+ // now marker
+ var xn=Math.round(X(now))+0.5;c.strokeStyle=col("--blue");c.setLineDash([3,3]);c.beginPath();c.moveTo(xn,T);c.lineTo(xn,T+HH);c.stroke();c.setLineDash([]);
+ // PCM markers
+ if(mk){
+  var my=T+HH+30,lastMx=1e9;
+  c.fillStyle=col("--blue");
+  mk.forEach(function(m){var x=X(m[0]);c.beginPath();c.moveTo(x,my-5);c.lineTo(x-5,my+4);c.lineTo(x+5,my+4);c.closePath();c.fill()});
+  c.textAlign="left";c.textBaseline="middle";c.font="11px "+font;
+  for(var i=mk.length-1;i>=0;i--){var mx=X(mk[i][0]);if(lastMx-mx>=34&&mx+30<w){c.fillText(String(mk[i][1]),mx+7,my);lastMx=mx}}
+ }
+ // line
+ c.strokeStyle=col("--ink");c.lineWidth=2;c.lineJoin="round";c.beginPath();
+ pts.forEach(function(p,i){var x=X(p[0]),y=Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y)});c.stroke();
+ // points
+ pts.forEach(function(p){var x=X(p[0]),y=Y(p[1]);c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fillStyle=col("--sheet");c.fill();c.beginPath();c.arc(x,y,3.6,0,Math.PI*2);c.fillStyle=col(o.color(p[1]));c.fill()});
+ // value labels, thinned from the newest point backwards
+ c.font="bold 12px "+font;c.textAlign="center";c.textBaseline="bottom";c.fillStyle=col("--ink");
+ var lx=1e9;for(var j=pts.length-1;j>=0;j--){var px=X(pts[j][0]);if(lx-px>=32){c.fillText(o.fmtV(pts[j][1]),Math.min(Math.max(px,L+12),w-14),Math.max(Y(pts[j][1])-7,T+12));lx=px}}
+}
+var rsz=null;window.addEventListener("resize",function(){cancelAnimationFrame(rsz);rsz=requestAnimationFrame(drawCharts)});
+if(window.matchMedia)try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",drawCharts)}catch(e){}
+
+/* ---------- toast + commits ---------- */
+var toastEl=document.getElementById("toast"),toastT=null,undoFn=null;
+function toast(msg,undo){
+ clearTimeout(toastT);undoFn=undo||null;
+ toastEl.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button type="button" data-undo>Undo</button>':"");
+ toastEl.hidden=false;
+ toastT=setTimeout(function(){toastEl.hidden=true;undoFn=null},undo?9000:4000);
+}
+toastEl.addEventListener("click",function(e){if(e.target.hasAttribute("data-undo")&&undoFn){var f=undoFn;undoFn=null;toastEl.hidden=true;clearTimeout(toastT);f()}});
+
+function commit(ops,msg,undoable){
+ ops.forEach(function(o){outbox.push(o)});saveOutbox();
+ S.err="";S.clear=true;render();
+ toast(msg,undoable===false?null:function(){
+  ops.slice().reverse().forEach(function(o){removeEntry(o.pid,o.type,o.data.ts)});
+  saveOutbox();render();toast("Undone");tick();
+ });
+ tick();
+}
+// Removing an entry: drop it from the queue if it was never sent, otherwise send a delete.
+function removeEntry(pid,kind,ts){
+ var i=-1;
+ if(!sync.flushing)outbox.forEach(function(o,k){if(!o.sent&&o.pid===pid&&o.type===kind&&o.data.ts===ts)i=k});
+ if(i>=0)outbox.splice(i,1);else outbox.push(mkOp("del",pid,{kind:kind,ts:ts}));
+}
+function reAdd(pid,kind,e){
+ if(kind==="temp")return mkOp("temp",pid,{ts:e[0],value:e[1],by:e[2]||""});
+ if(kind==="pcm")return mkOp("pcm",pid,{ts:e[0],mg:e[1],by:e[2]||""});
+ return mkOp("sugar",pid,{ts:e[0],cp:e[1],glucose:e[2],insulin:e[3],by:e[4]||""});
+}
+function fail(m){S.err=m;render();var f=root.querySelector("form");if(f)f.scrollIntoView({block:"nearest"});return null}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function readTime(){
+ var v=val("f-time"),now=Date.now();
+ if(!v)return Math.floor(now/60000)*60000;
+ var t=new Date(v).getTime();
+ if(!isFinite(t))return fail("Enter a valid date and time, or leave the time blank for now.");
+ if(t>now+60000)return fail("The time can't be in the future.");
+ if(t<now-14*DAY)return fail("The time is more than 14 days ago. Check the date.");
+ return Math.floor(t/60000)*60000;
 }
 
-function nextCP(p){
- var a=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"],i=a.indexOf(p.last);
- return i<0?"FBS":a[(i+1)%a.length];
-}
+/* ---------- forms ---------- */
+var forms={
+ create:function(){
+  var n=val("n-name"),b=val("n-bed");
+  if(!n||!b)return fail("Enter the patient's name and bed.");
+  var clash=P.filter(function(p){return !p.discharged&&p.bed.toLowerCase()===b.toLowerCase()})[0];
+  if(clash)return fail("Bed "+b+" is already assigned to "+clash.name+". Discharge them first, or check the bed number.");
+  var id=String(Date.now());
+  commit([mkOp("create",id,{id:id,name:n,bed:b,type:S.newType,temp:[],pcm:[],sugar:[]})],"Added "+n+" to bed "+b,false);
+  go("p/"+encodeURIComponent(id));
+ },
+ temp:function(){
+  var p=cur();if(!p||p.discharged)return;
+  var tv=val("f-temp"),mg=S.pcm,v=tv===""?null:Number(tv);
+  if(v===null&&!mg)return fail("Enter a temperature or choose the PCM dose given.");
+  if(v!==null&&(!isFinite(v)||v<90||v>110))return fail("Temperature must be between 90 and 110 °F. Check the reading.");
+  if(v!==null)v=Math.round(v*10)/10;
+  var ts=readTime();if(ts===null)return;
+  if(v!==null&&p.temp.some(function(x){return x[0]===ts&&x[1]===v}))v=null;
+  if(mg){
+   var w=[],tot=pcm24(p,ts),near=p.pcm.filter(function(x){return Math.abs(x[0]-ts)<PCM_GAP});
+   if(tot+mg>PCM_MAX)w.push("This brings the 24-hour total to "+(tot+mg)+" mg, above "+PCM_MAX+" mg.");
+   if(near.length){var n0=near[near.length-1];w.push("A "+n0[1]+" mg dose is recorded "+dur(Math.abs(ts-n0[0]))+(n0[0]<=ts?" before":" after")+" this one. Doses should be at least 4 hours apart.")}
+   if(w.length&&!confirm(w.join("\n\n")+"\n\nUse a 3000 mg daily limit for patients under 50 kg or with liver disease.\n\nRecord this dose anyway?"))return;
+  }
+  if(v===null&&!mg)return fail("That reading is already recorded at this time.");
+  var by=user(),ops=[],parts=[];
+  if(v!==null){ops.push(mkOp("temp",p.id,{ts:ts,value:v,by:by}));parts.push(v.toFixed(1)+" °F")}
+  if(mg){ops.push(mkOp("pcm",p.id,{ts:ts,mg:mg,by:by}));parts.push("PCM "+mg+" mg")}
+  S.pcm=0;
+  commit(ops,"Saved "+parts.join(" and "));
+ },
+ sugar:function(){
+  var p=cur();if(!p||p.discharged)return;
+  var cp=S.cp||suggestCp(p),gs=val("f-glu"),is=val("f-ins");
+  var g=Number(gs),ins=Number(is);
+  if(gs===""||!isFinite(g)||g<20||g>800)return fail("Enter a glucose reading between 20 and 800 mg/dL.");
+  if(is==="")return fail("Enter the insulin units given, or 0 if none was given.");
+  if(!isFinite(ins)||ins<0||ins>100)return fail("Insulin must be between 0 and 100 units.");
+  var ts=readTime();if(ts===null)return;
+  var k=careKey(ts),dup=p.sugar.filter(function(x){return careKey(x[0])===k&&x[1]===cp})[0];
+  if(dup&&!confirm(cp+" is already recorded for "+careLabel(k).toLowerCase()+": "+dup[2]+" mg/dL at "+fmt(dup[0])+".\n\nRecord another "+cp+" reading?"))return;
+  if(p.sugar.some(function(x){return x[0]===ts&&x[1]===cp}))return fail(cp+" is already recorded at this exact time.");
+  g=Math.round(g);ins=Math.round(ins*2)/2;
+  var tail="";
+  if(S.past){
+   var k2=careKey(ts),nx=nextMissing(p,k2,CPS.indexOf(cp)),nd=k2,today=careKey(Date.now());
+   while(!nx&&nd<today){nd=addDays(nd,1);nx=nextMissing(p,nd,-1)}
+   if(nx){S.past={day:nd};S.cp=nx}else{S.past=null;S.cp=null;tail=". Past readings are caught up"}
+  }else S.cp=null;
+  commit([mkOp("sugar",p.id,{ts:ts,cp:cp,glucose:g,insulin:ins,by:user()})],"Saved "+cp+": "+g+" mg/dL"+(g<70?" (low)":g>300?" (high)":"")+", "+fmtU(ins)+" U"+tail);
+ },
+ settings:function(){
+  var api=val("s-api").replace(/\/+$/,""),tok=val("s-token");
+  if(api&&!/^https:\/\/[^\s/]+/i.test(api))return fail("The server address must start with https://");
+  ls.set(K.user,val("s-user"));
+  if(api&&api!==DEFAULT_API)ls.set(K.api,api);else ls.del(K.api);
+  if(tok)ls.set(K.token,tok);
+  S.err="";toast("Settings saved");setSync("busy");go("");tick();
+ }
+};
 
-function sugar(p){
- var a=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"],out='<div class="card"><div class="row"><h2>Checkpoint entry</h2><span class="badge">Next: '+nextCP(p)+'</span></div><div class="pills">';
- a.forEach(function(cp){out+='<button class="pill '+(S.checkpoint===cp?"on ":"")+(nextCP(p)===cp?"next":"")+'" onclick="cp(\''+cp+'\')">'+cp+'</button>'});
- out+='</div>';
- if(!p.discharged)out+='<div class="grid2"><div class="field"><label>Glucose (mg/dL)</label><input id="gv" type="number" inputmode="decimal" placeholder="e.g. 140"></div><div class="field"><label>Insulin (units)</label><input id="iv" type="number" step="0.5" inputmode="decimal" placeholder="e.g. 6"></div></div>'+previous(p,S.checkpoint)+'<button class="btn full" onclick="saveSugar()">Save '+S.checkpoint+'</button>';
- out+='</div>';
- var y=day(Date.now()-86400000),t=day(Date.now()),yg=groups(p,y),tg=groups(p,t);
- out+='<div class="card"><h2>Previous day vs today</h2><div class="notice good">Prev total: '+yg.total+' U · Today total: '+tg.total+' U</div><div class="review" style="border-bottom:0;padding-bottom:0;font-weight:800"><div></div><div style="grid-column:span 2;text-align:center">Yesterday</div><div style="grid-column:span 2;text-align:center">Today</div></div><div class="review" style="color:var(--muted);font-weight:700"><div>Checkpoint</div><div>Glucose</div><div>Insulin</div><div>Glucose</div><div>Insulin</div></div>';
- a.forEach(function(cp){var ye=find(p,y,cp),te=find(p,t,cp);out+='<div class="review"><div>'+cp+'</div><div>'+(ye?ye[2]:"—")+'</div><div>'+(ye?ye[3]:0)+'U</div><div>'+(te?te[2]:"—")+'</div><div>'+(te?te[3]:0)+'U</div></div>'});
- out+='<div class="tiny muted" style="margin-top:8px">Prev — FBS '+yg.fbs+'U · Afternoon '+yg.afternoon+'U · Evening '+yg.evening+'U · 3AM '+yg.three+'U<br>Today — FBS '+tg.fbs+'U · Afternoon '+tg.afternoon+'U · Evening '+tg.evening+'U · 3AM '+tg.three+'U</div></div>';
- out+='<div class="card"><h3>Recent timeline</h3><div class="timeline">';
- if(!p.sugar.length)out+='<div class="empty">No entries yet.</div>';
- p.sugar.slice().reverse().slice(0,20).forEach(function(x){out+='<div class="event2"><div class="e-left"><b>'+x[1]+' · '+x[2]+' mg/dL</b><div class="tiny muted">'+fmt(x[0])+'</div></div><div class="e-ins">'+x[3]+'<span>UNITS</span></div></div>'});
- out+='</div></div>';return out;
-}
+/* ---------- actions ---------- */
+var actions={
+ home:function(){go("")},
+ settings:function(){go("settings")},
+ discharged:function(){go("discharged")},
+ "new":function(){S.newType="fever";go("new")},
+ open:function(b){go("p/"+encodeURIComponent(b.dataset.id))},
+ retry:function(){setSync("busy");render();tick()},
+ dismiss:function(b){rejected.splice(Number(b.dataset.i),1);render()},
+ tab:function(b){S.tab=b.dataset.v;S.err="";render()},
+ type:function(b){S.newType=b.dataset.v;render()},
+ pcm:function(b){var d=Number(b.dataset.v);S.pcm=S.pcm===d?0:d;render()},
+ cp:function(b){S.cp=b.dataset.v;S.err="";if(S.past)S.noRestore=["f-time"];render()},
+ past:function(b){
+  var p=cur();if(!p)return;S.err="";S.noRestore=["f-time"];
+  if(b.dataset.v==="on"){var y=addDays(careKey(Date.now()),-1);S.past={day:y};S.cp=nextMissing(p,y,-1)}
+  else{S.past=null;S.cp=null}
+  render();
+ },
+ fill:function(b){
+  S.past={day:b.dataset.day};S.cp=b.dataset.cp;S.tab="sugar";S.err="";S.noRestore=["f-time","f-glu","f-ins"];render();
+  var f=root.querySelector("form[data-form=sugar]");if(f){f.scrollIntoView({block:"start",behavior:"smooth"});var g=document.getElementById("f-glu");if(g)g.focus({preventScroll:true})}
+ },
+ del:function(b){
+  var p=cur();if(!p||p.discharged)return;
+  var kind=b.dataset.kind,ts=Number(b.dataset.ts),e=null;
+  p[kind].forEach(function(x){if(x[0]===ts)e=x});if(!e)return;
+  var label=kind==="temp"?e[1].toFixed(1)+" °F":kind==="pcm"?"PCM "+e[1]+" mg":e[1]+" "+e[2]+" mg/dL";
+  if(!confirm("Delete "+label+" recorded "+fmt(ts)+"?"))return;
+  removeEntry(p.id,kind,ts);saveOutbox();render();
+  toast("Deleted "+label,function(){commit([reAdd(p.id,kind,e)],"Restored "+label,false)});
+  tick();
+ },
+ discharge:function(){
+  var p=cur();if(!p)return;
+  if(!confirm("Discharge "+p.name+" from bed "+p.bed+"?\n\nTheir chart becomes read-only and moves to Discharged patients. This can't be undone in the app."))return;
+  commit([mkOp("discharge",p.id,{at:Date.now()})],"Discharged "+p.name,false);
+  go("");
+ },
+ cleartoken:function(){ls.del(K.token);toast("Access code removed");render();tick()},
+ wipe:function(){
+  var n=unsent();
+  if(!confirm((n?n+" change"+(n>1?"s have":" has")+" not reached the server yet and will be lost.\n\n":"")+"Remove the ward list and pending changes from this device? Your name and settings are kept."))return;
+  ls.del(K.snap);ls.del(K.out);snapshot=[];outbox=[];sync.loaded=false;setSync("busy");go("");tick();
+ }
+};
+root.addEventListener("click",function(e){var b=e.target.closest("[data-act]");if(b&&actions[b.dataset.act]){e.preventDefault();actions[b.dataset.act](b,e)}});
+root.addEventListener("submit",function(e){e.preventDefault();var f=e.target.getAttribute("data-form");if(forms[f])forms[f]()});
+root.addEventListener("input",function(e){if(e.target.id==="q"){S.q=e.target.value;render()}});
+root.addEventListener("change",function(e){
+ if(e.target.id!=="f-day"||!S.past)return;
+ var v=e.target.value,today=careKey(Date.now()),p=cur();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v>today||v<addDays(today,-13)||!p)return;
+ S.past={day:v};S.cp=nextMissing(p,v,-1);S.noRestore=["f-time"];S.err="";render();
+});
+window.addEventListener("hashchange",route);
+window.addEventListener("online",function(){setSync("busy");tick()});
+document.addEventListener("visibilitychange",function(){if(!document.hidden)tick()});
+setInterval(function(){if(!document.hidden)tick()},20000);
 
-function find(p,d,cp){for(var i=p.sugar.length-1;i>=0;i--){var x=p.sugar[i],dt=day(x[0]);if(dt===d&&x[1]===cp)return x}return null}
-function groups(p,d){var g={fbs:0,afternoon:0,evening:0,three:0};p.sugar.forEach(function(x){if(day(x[0])!==d)return;if(x[1]==="FBS")g.fbs+=x[3];else if(x[1]==="BL"||x[1]==="Noon PPBS")g.afternoon+=x[3];else if(x[1]==="BD"||x[1]==="Dinner PPBS")g.evening+=x[3];else if(x[1]==="3 AM")g.three+=x[3]});g.total=g.fbs+g.afternoon+g.evening+g.three;return g}
-function previous(p,cp){var e=find(p,day(Date.now()-86400000),cp);return '<div class="notice" style="margin-bottom:12px">'+(e?"Previous day · <b>"+cp+"</b>: "+e[2]+" mg/dL · "+e[3]+" U insulin":"No previous-day entry for "+cp+".")+'</div>'}
-
-function cp(x){S.checkpoint=x;render()}
-function nowLocal(){return new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16)}
-function getTs(){var i=el("dt");if(!i||!i.value||i.value===i.dataset.init)return Date.now();var t=new Date(i.value).getTime();if(!isFinite(t)||t>Date.now()+60000){alert("Enter a valid past date/time.");return null}return t}
-function pickPcm(d){S.pcmSel=S.pcmSel===d?0:d;var b=document.querySelectorAll("#pc .pill");for(var i=0;i<b.length;i++)b[i].classList.toggle("on",b[i].textContent===S.pcmSel+" mg")}
-function saveEntry(){if(window._sv)return;window._sv=1;setTimeout(function(){window._sv=0},1500);var p=patient();if(!p||p.discharged)return;var tv=el("tv").value.trim(),v=tv===""?null:Number(tv),d=S.pcmSel||0;if(v===null&&!d){alert("Enter a temperature or choose a PCM dose.");return}if(v!==null&&(!isFinite(v)||v<80||v>115)){alert("Enter a valid temperature in °F.");return}var ts=getTs();if(ts===null)return;ts=Math.floor(ts/60000)*60000;if(v!==null&&p.temp.some(function(x){return x[0]===ts&&x[1]===v}))v=null;if(d&&p.pcm.some(function(x){return x[0]===ts&&x[1]===d}))d=0;if(v===null&&!d)return;if(d&&pcm24(p)+d>4000&&!confirm("This exceeds 4000 mg in the rolling 24-hour window. Give anyway?"))return;snapshot("Entry");var u=currentUser();if(v!==null){p.temp.push([ts,v,u]);p.temp.sort(function(a,b){return a[0]-b[0]})}if(d)p.pcm.push([ts,d,u]);S.pcmSel=0;save();render();Promise.resolve(v!==null&&apiPost("/api/patients/"+p.id+"/temp",{ts:ts,value:v,enteredBy:u})).then(function(){if(d)apiPost("/api/patients/"+p.id+"/pcm",{ts:ts,mg:d,enteredBy:u})})}
-function delEntry(kind,ts){var p=patient();if(!p||p.discharged)return;if(!confirm("Delete this entry?"))return;snapshot("Deleted "+kind);var a=kind==="temp"?p.temp:p.pcm;for(var i=0;i<a.length;i++)if(a[i][0]===ts){a.splice(i,1);break}save();render();var base=apiBase();if(base)fetch(base+"/api/patients/"+p.id+"/"+kind+"/"+ts,{method:"DELETE"}).then(function(){loadFromApi()}).catch(function(){})}
-function saveSugar(){var p=patient();if(!p||p.discharged)return;var g=Number(el("gv").value),i=Number(el("iv").value);if(!isFinite(g)||g<20||g>1000){alert("Enter a valid glucose value.");return}if(!isFinite(i)||i<0||i>200){alert("Enter a valid insulin dose.");return}snapshot(S.checkpoint+" entry");var ts=Date.now(),thisCp=S.checkpoint;p.sugar.push([ts,thisCp,g,i,currentUser()]);p.last=thisCp;var a=["FBS","BL","Noon PPBS","BD","Dinner PPBS","3 AM"],n=a.indexOf(thisCp);S.checkpoint=a[(n+1)%a.length];save();render();apiPost("/api/patients/"+p.id+"/sugar",{ts:ts,checkpoint:thisCp,glucose:g,insulin:i,enteredBy:currentUser()})}
-function createP(){var n=el("nm").value.trim(),b=el("bd").value.trim();if(!n||!b){alert("Enter patient name and bed.");return}var p={id:String(Date.now()),name:n,bed:b,type:S.newType,discharged:false,last:null,temp:[],pcm:[],sugar:[]};patients.push(p);save();S.pid=p.id;S.screen="patient";S.tab=(p.type==="sugar")?"sugar":"fever";render();apiPost("/api/patients",{id:p.id,name:p.name,bed:p.bed,type:p.type})}
-
-window.openP=openP;window.home=goHome;window.goHome=goHome;window.newP=newP;window.showDischarged=showDischarged;window.setType=setType;window.tab=tab;window.cp=cp;window.saveSugar=saveSugar;window.createP=createP;window.dischargeP=dischargeP;window.undo=undo;window.setUser=setUser;window.setApiBase=setApiBase;window.loadFromApi=loadFromApi;window.pickPcm=pickPcm;window.saveEntry=saveEntry;window.delEntry=delEntry;
-loadFromApi();
+route();
+tick();
 })();
 </script>
 </body>
